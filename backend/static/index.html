@@ -1,0 +1,2259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>NOVA AI Assistant & Smart Scheduler</title>
+  <meta name="description" content="Personal AI Assistant & Smart Task Scheduler with Natural Language Intelligence and Play Store ready PWA">
+  <meta name="theme-color" content="#000000">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="NOVA">
+  <link rel="manifest" href="/static/manifest.json">
+  <link rel="icon" type="image/png" href="/static/icons/favicon.png">
+  <link rel="apple-touch-icon" href="/static/icons/icon-192.png">
+
+  <!-- Google Fonts: Outfit & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+
+  <!-- Background Animated Cyber Glows -->
+  <div class="ambient-glow glow-1"></div>
+  <div class="ambient-glow glow-2"></div>
+
+  <div class="app-layout">
+    
+    <!-- Backdrop for Mobile / Drawer mode -->
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+    <!-- UNIFIED SIDEBAR DRAWER (MERGED WITH ALL APPS & CATEGORIES) -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="logo-wrapper">
+          <img src="/static/icons/favicon.png" alt="NOVA Logo" class="brand-logo">
+          <div class="logo-pulse"></div>
+        </div>
+        <div class="brand-info">
+          <h2>NOVA <span class="badge-ai">AI 2.0</span></h2>
+          <p data-i18n="brand_subtitle">Personal Assistant</p>
+        </div>
+        <button class="sidebar-close-btn" id="btn-close-sidebar" title="Close Menu (☰)" data-i18n-title="title_close_menu">&times;</button>
+      </div>
+
+      <!-- Quick Search inside Sidebar Drawer -->
+      <div class="sidebar-search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="sidebar-search-input" placeholder="Search apps & tools..." data-i18n-placeholder="sidebar_search_ph" autocomplete="off">
+      </div>
+
+      <div class="sidebar-scrollable-content">
+        
+        <!-- Section 1: Core Productivity -->
+        <div class="sidebar-nav-section">
+          <div class="sidebar-section-title" data-i18n="sec_core">📋 CORE PRODUCTIVITY</div>
+          <nav class="nav-links">
+            <button class="nav-item active" data-tab="tasks" id="nav-tasks">
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              <span data-i18n="nav_dashboard">Tasks & Schedule</span>
+              <span class="nav-pill-free" data-i18n="pill_free">FREE</span>
+            </button>
+
+            <button class="nav-item" data-tab="sticky-notes" id="nav-stickynotes">
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15.5 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h14a2 2 0 0 0 2-2V8.5L15.5 3z"/><path d="M15 3v6h6"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="12" y2="17"/></svg>
+              <span data-i18n="nav_stickynotes">Sticky Notes</span>
+              <span class="nav-pill-free" data-i18n="pill_free">FREE</span>
+            </button>
+
+            <button class="nav-item" data-tab="chat" id="nav-chat">
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              <span data-i18n="nav_chat">AI Companion</span>
+              <span class="nav-pill-pro" data-i18n="pill_pro">PRO</span>
+            </button>
+
+            <button class="nav-item" data-tab="habits" id="nav-habits">
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+              <span data-i18n="nav_habits">Habit Streaks 🔥</span>
+              <span class="nav-pill-pro" data-i18n="pill_pro">PRO</span>
+            </button>
+
+            <button class="nav-item" data-tab="notes" id="nav-notes">
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+              <span data-i18n="nav_notes">Smart Notes</span>
+              <span class="nav-pill-pro" data-i18n="pill_pro">PRO</span>
+            </button>
+
+            <button class="nav-item" data-tab="subscriptions" id="nav-subscriptions">
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+              <span data-i18n="nav_subscriptions">Subscriptions Tracker 💳</span>
+              <span class="nav-pill-pro" data-i18n="pill_pro">PRO</span>
+            </button>
+          </nav>
+        </div>
+
+        <!-- Section 2: Smart AI & Voice Utilities -->
+        <div class="sidebar-nav-section">
+          <div class="sidebar-section-title" data-i18n="sec_ai_utils">⚡ SMART AI UTILITIES</div>
+          <nav class="nav-links">
+            <button class="nav-item sidebar-modal-btn" id="side-btn-jarvis" data-modal="jarvis">
+              <span class="nav-icon-text">🎙️</span>
+              <span data-i18n="side_jarvis">Jarvis 3D Live Voice</span>
+              <span class="nav-pill-live" data-i18n="pill_live">LIVE</span>
+            </button>
+
+            <button class="nav-item sidebar-modal-btn" id="side-btn-audio" data-modal="audio">
+              <span class="nav-icon-text">🎙️</span>
+              <span data-i18n="side_audio">Meeting Transcriber</span>
+              <span class="nav-pill-pro" data-i18n="pill_ai">AI</span>
+            </button>
+
+            <button class="nav-item sidebar-modal-btn" id="side-btn-clipper" data-modal="clipper">
+              <span class="nav-icon-text">🌐</span>
+              <span data-i18n="side_clipper">AI Web Clipper</span>
+              <span class="nav-pill-pro" data-i18n="pill_ai">AI</span>
+            </button>
+
+            <button class="nav-item sidebar-modal-btn" id="side-btn-ocr" data-modal="ocr">
+              <span class="nav-icon-text">📷</span>
+              <span data-i18n="side_ocr">AI OCR Scanner</span>
+              <span class="nav-pill-pro" data-i18n="pill_ai">AI</span>
+            </button>
+
+            <button class="nav-item sidebar-modal-btn" id="side-btn-coach" data-modal="coach">
+              <span class="nav-icon-text">💡</span>
+              <span data-i18n="side_coach">Productivity Coach</span>
+              <span class="nav-pill-pro" data-i18n="pill_ai">AI</span>
+            </button>
+
+            <button class="nav-item sidebar-modal-btn" id="side-btn-pomo" data-modal="pomodoro">
+              <span class="nav-icon-text">🍅</span>
+              <span data-i18n="side_pomo">Pomodoro Focus Timer</span>
+              <span class="nav-pill-free" data-i18n="pill_free">FREE</span>
+            </button>
+
+            <button class="nav-item sidebar-modal-btn" id="side-btn-energy" data-modal="energy">
+              <span class="nav-icon-text">⚡</span>
+              <span data-i18n="side_energy">Mood & Energy Log</span>
+              <span class="nav-pill-free" data-i18n="pill_free">FREE</span>
+            </button>
+          </nav>
+        </div>
+
+        <!-- Section 3: System & Security -->
+        <div class="sidebar-nav-section">
+          <div class="sidebar-section-title" data-i18n="sec_system">⚙️ SYSTEM & SECURITY</div>
+          <nav class="nav-links">
+            <button class="nav-item" data-tab="analytics" id="nav-analytics">
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+              <span data-i18n="nav_analytics">Analytics & Backup</span>
+            </button>
+
+            <button class="nav-item sidebar-modal-btn" id="side-btn-pin" data-modal="pin-lock">
+              <span class="nav-icon-text">🔒</span>
+              <span data-i18n="side_pin">PIN Privacy Lock</span>
+            </button>
+
+            <button class="nav-item sidebar-modal-btn" id="side-btn-watch" data-modal="smartwatch">
+              <span class="nav-icon-text">⌚</span>
+              <span data-i18n="side_watch">Smartwatch HUD</span>
+            </button>
+
+            <button class="nav-item" data-tab="playstore" id="nav-playstore">
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              <span data-i18n="nav_playstore">Play Store Ready</span>
+            </button>
+          </nav>
+        </div>
+
+      </div>
+
+      <!-- Sidebar Footer Stats Widget -->
+      <div class="sidebar-widget">
+        <div class="widget-header">
+          <span data-i18n="today_progress">Today's Progress</span>
+          <span id="sidebar-progress-num">0%</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="sidebar-progress-bar" style="width: 0%"></div>
+        </div>
+        <button class="btn-briefing-quick" id="btn-quick-briefing" data-i18n="btn_quick_briefing">
+          ✨ Morning Briefing
+        </button>
+      </div>
+
+      <!-- Draggable Sidebar Resizer Handle (Cursor Left/Right Drag) -->
+      <div class="sidebar-resizer" id="sidebar-resizer" title="Drag to Resize Menu (Left / Right)" data-i18n-title="title_resizer"></div>
+    </aside>
+
+    <!-- MAIN APP CONTAINER -->
+    <main class="main-content">
+      
+      <!-- TOP HEADER BAR (WITH 3-LINES HAMBURGER MENU BUTTON) -->
+      <header class="app-header">
+        <div class="header-left">
+          <!-- 3-Lines Hamburger Menu Button -->
+          <button class="icon-btn btn-hamburger-toggle" id="btn-toggle-sidebar" title="Toggle Navigation & Apps (☰ 3-Lines)" data-i18n-title="title_toggle_sidebar">
+            <svg class="hamburger-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+            <span class="hamburger-btn-text" data-i18n="header_menu">Menu</span>
+          </button>
+
+          <div class="header-brand-wrapper">
+            <img src="/static/icons/favicon.png" alt="Logo" class="header-brand-logo">
+            <h1 class="header-brand-title">NOVA</h1>
+          </div>
+
+          <div class="date-display">
+            <span class="live-time" id="live-time">12:00 PM</span>
+            <span class="live-date" id="live-date">Monday, Sep 29</span>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <!-- AI Persona Selector -->
+          <div class="persona-selector-wrapper">
+            <select id="select-ai-persona" class="lang-select persona-select" title="Switch AI Assistant Persona Tone" data-i18n-title="title_persona">
+              <option value="default" data-i18n="persona_default">🤖 Default NOVA</option>
+              <option value="drill_sergeant" data-i18n="persona_drill">🎖️ Drill Sergeant</option>
+              <option value="study_buddy" data-i18n="persona_study">📚 Study Buddy</option>
+              <option value="executive" data-i18n="persona_exec">💼 Executive Coach</option>
+              <option value="zen" data-i18n="persona_zen">🧘 Zen Mindfulness</option>
+            </select>
+          </div>
+
+          <!-- Language Selector (English & Hindi Only) -->
+          <div class="lang-selector-wrapper">
+            <select id="select-language" class="lang-select" title="Change Language" data-i18n-title="title_lang">
+              <option value="en">🇬🇧 English</option>
+              <option value="hi">🇮🇳 हिन्दी (Hindi)</option>
+            </select>
+          </div>
+
+          <!-- Feature: Jarvis Live 3D AI Voice Mode -->
+          <button class="icon-btn btn-jarvis-orb-header" id="btn-open-jarvis" title="🎙️ Jarvis Live AI Voice Mode (Hands-Free Speech Conversation)" data-i18n-title="title_jarvis">
+            <span class="jarvis-pulse-ring"></span>
+            <span class="jarvis-mini-orb">🎙️</span>
+          </button>
+
+          <!-- Theme Switcher (Dark / Light Mode) -->
+          <button class="icon-btn" id="btn-theme-toggle" title="Switch Light/Dark Mode" data-i18n-title="title_theme">
+            <svg id="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+            <svg id="theme-icon-moon" style="display: none;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+
+          <button class="icon-btn" id="btn-open-pin-lock" title="🔒 PIN & Privacy Lock" data-i18n-title="title_pin">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </button>
+
+          <button class="icon-btn" id="btn-open-permissions" title="Alarm & Permissions (Notifications, Voice, Offline)" data-i18n-title="title_perm">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span class="alarm-dot-active" id="alarm-dot-indicator"></span>
+          </button>
+
+          <button class="icon-btn" id="btn-auth-user" title="Cross-Device Sync (Gmail / Phone)" data-i18n-title="title_sync">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span class="sync-status-badge" id="sync-status-indicator"></span>
+          </button>
+
+          <!-- Feature: Pro & 3-Day Trial Status Badge -->
+          <button class="btn-pro-header-pill" id="btn-header-pro-status" title="👑 NOVA Pro & 3-Day Free Trial Plan" data-i18n-title="title_pro">
+            <span class="pro-sparkle">⭐</span>
+            <span id="header-pro-label" data-i18n="header_trial">3-Day Trial</span>
+          </button>
+
+          <button class="icon-btn" id="btn-voice-toggle" title="Speech Voice Feedback" data-i18n-title="title_voice">
+            <svg id="voice-icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+          </button>
+          
+          <button class="btn-primary-gradient" id="btn-open-task-modal">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span id="btn-text-new-task" data-i18n="btn_new_task">New Task</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- NATURAL LANGUAGE AI PROMPT BAR -->
+      <section class="nlp-bar-container">
+        <div class="nlp-input-card">
+          <div class="spark-icon">✨</div>
+          <input 
+            type="text" 
+            id="nlp-input" 
+            placeholder="Type or speak (e.g. 'Gym tomorrow at 6pm high priority' or 'Doctor appointment on Friday')..."
+            data-i18n-placeholder="nlp_placeholder"
+            autocomplete="off"
+          />
+          <button class="icon-btn btn-mic" id="btn-mic" title="Voice Input (Speech-to-Text)" data-i18n-title="title_mic">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+          </button>
+          <button class="btn-ai-parse" id="btn-nlp-submit" data-i18n="nlp_submit">
+            Schedule with AI
+          </button>
+        </div>
+      </section>
+
+      <!-- TAB CONTENTS -->
+      <div class="tab-wrapper">
+
+        <!-- ================= TAB 1: TASKS ================= -->
+        <section class="tab-panel active" id="tab-tasks">
+          
+          <!-- Daily Briefing Hero Banner -->
+          <div class="briefing-banner" id="briefing-banner">
+            <div class="briefing-content">
+              <div class="briefing-tag" data-i18n="briefing_tag">DAILY AI BRIEFING</div>
+              <h3 id="briefing-greeting" data-i18n="briefing_greeting_default">Good Morning!</h3>
+              <p id="briefing-summary" data-i18n="briefing_summary_loading">Loading your daily schedule...</p>
+              <div class="briefing-stats-row">
+                <span class="stat-pill" id="pill-today">0 for Today</span>
+                <span class="stat-pill urgent" id="pill-urgent">0 High Priority</span>
+                <span class="stat-pill overdue" id="pill-overdue">0 Overdue</span>
+              </div>
+            </div>
+            <div class="briefing-side-actions">
+              <div class="briefing-actions-row">
+                <button class="btn-whatsapp-briefing" id="btn-share-whatsapp" title="Send Daily Briefing & Tasks to WhatsApp" data-i18n-title="title_wa_briefing">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.771-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.312.045-.632.062-1.748-.396-1.428-.587-2.339-2.029-2.411-2.123-.07-.095-.572-.76-.572-1.45 0-.69.362-1.03.49-1.169.13-.14.283-.175.377-.175.094 0 .189.002.271.006.088.004.205-.033.32.245.12.289.41 1.001.446 1.074.036.074.06.16.012.257-.048.096-.072.155-.144.239-.072.083-.151.186-.216.25-.072.072-.147.151-.063.295.084.144.373.615.801.996.551.49 1.016.642 1.16.713.144.072.228.06.312-.036.084-.096.362-.423.46-.567.096-.144.193-.12.324-.072.13.048.823.388.965.459.142.071.237.107.272.167.035.06.035.347-.109.752z"/></svg>
+                  <span data-i18n="btn_whatsapp">WhatsApp</span>
+                </button>
+                <button class="btn-subtle btn-briefing-extra" id="btn-view-tomorrow" title="View & Share Tomorrow's Program" data-i18n-title="title_tomorrow">
+                  <span data-i18n="btn_tomorrow">🌅 Tomorrow's Plan</span>
+                </button>
+                <button class="btn-subtle btn-briefing-extra" id="btn-sync-gcal" title="Sync live 2-way schedule with Google Calendar / Outlook (.ics feed)" data-i18n-title="title_gcal">
+                  <span data-i18n="btn_gcal">📅 Calendar Sync</span>
+                </button>
+                <button class="btn-subtle btn-briefing-extra" id="btn-open-coach" title="AI Weekly Retrospective & Productivity Coach" data-i18n-title="title_coach">
+                  <span data-i18n="btn_coach">🧠 AI Coach</span>
+                </button>
+                <button class="btn-subtle btn-briefing-extra" id="btn-open-telegram" title="Real-time Telegram Bot Alerts & Daily Briefings" data-i18n-title="title_telegram">
+                  <span data-i18n="btn_telegram">🔔 Telegram</span>
+                </button>
+              </div>
+              <div class="briefing-quote" id="briefing-quote">
+                "Small daily improvements lead to stunning results."
+              </div>
+            </div>
+          </div>
+
+          <!-- Filters & View Mode Switcher -->
+          <div class="tasks-toolbar">
+            <div class="filter-chips" id="filter-chips">
+              <button class="chip active" data-filter="all" data-i18n="filter_all">All</button>
+              <button class="chip" data-filter="today" data-i18n="filter_today">Today</button>
+              <button class="chip" data-filter="pending" data-i18n="filter_pending">Pending</button>
+              <button class="chip" data-filter="high" data-i18n="filter_high">High Priority</button>
+              <button class="chip" data-filter="completed" data-i18n="filter_completed">Completed</button>
+              <button class="chip" data-filter="Study" data-i18n="cat_study">Study</button>
+              <button class="chip" data-filter="Work" data-i18n="cat_work">Work</button>
+              <button class="chip" data-filter="Health" data-i18n="cat_health">Health</button>
+            </div>
+
+            <!-- View Switcher (List vs Kanban vs Eisenhower vs Calendar) -->
+            <div class="view-mode-toggle">
+              <button class="btn-view-mode active" id="btn-view-list" data-view="list" data-i18n="view_list">
+                📋 List
+              </button>
+              <button class="btn-view-mode" id="btn-view-kanban" data-view="kanban" data-i18n="view_kanban">
+                📌 Kanban
+              </button>
+              <button class="btn-view-mode" id="btn-view-eisenhower" data-view="eisenhower" data-i18n="view_matrix">
+                🎯 Matrix
+              </button>
+              <button class="btn-view-mode" id="btn-view-calendar" data-view="calendar" data-i18n="view_calendar">
+                📅 Calendar
+              </button>
+            </div>
+
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="text" id="task-search-input" placeholder="Search tasks..." data-i18n-placeholder="search_placeholder">
+            </div>
+          </div>
+
+          <!-- View 1: Tasks List Container -->
+          <div class="tasks-grid" id="tasks-container">
+            <div class="loading-state">
+              <div class="spinner"></div>
+              <p data-i18n="loading_tasks">Loading tasks...</p>
+            </div>
+          </div>
+
+          <!-- View 2: Kanban Workflow Board (Drag & Drop) -->
+          <div class="kanban-view-container" id="tasks-kanban-view" style="display: none;">
+            <div class="kanban-board">
+              <!-- Column: To-Do -->
+              <div class="kanban-col" data-status="todo" id="kanban-col-todo">
+                <div class="kanban-col-header header-todo">
+                  <div class="kanban-col-title">
+                    <span class="col-dot dot-todo"></span>
+                    <span data-i18n="kanban_todo">To-Do / Backlog</span>
+                  </div>
+                  <span class="kanban-count" id="count-kanban-todo">0</span>
+                </div>
+                <div class="kanban-col-body" id="kanban-items-todo"></div>
+              </div>
+
+              <!-- Column: In Progress -->
+              <div class="kanban-col" data-status="in_progress" id="kanban-col-in_progress">
+                <div class="kanban-col-header header-inprogress">
+                  <div class="kanban-col-title">
+                    <span class="col-dot dot-inprogress"></span>
+                    <span data-i18n="kanban_inprogress">In Progress 🚀</span>
+                  </div>
+                  <span class="kanban-count" id="count-kanban-inprogress">0</span>
+                </div>
+                <div class="kanban-col-body" id="kanban-items-in_progress"></div>
+              </div>
+
+              <!-- Column: Review / Pending -->
+              <div class="kanban-col" data-status="review" id="kanban-col-review">
+                <div class="kanban-col-header header-review">
+                  <div class="kanban-col-title">
+                    <span class="col-dot dot-review"></span>
+                    <span data-i18n="kanban_review">Review / Blocked ⏳</span>
+                  </div>
+                  <span class="kanban-count" id="count-kanban-review">0</span>
+                </div>
+                <div class="kanban-col-body" id="kanban-items-review"></div>
+              </div>
+
+              <!-- Column: Done -->
+              <div class="kanban-col" data-status="done" id="kanban-col-done">
+                <div class="kanban-col-header header-done">
+                  <div class="kanban-col-title">
+                    <span class="col-dot dot-done"></span>
+                    <span data-i18n="kanban_done">Done ✅</span>
+                  </div>
+                  <span class="kanban-count" id="count-kanban-done">0</span>
+                </div>
+                <div class="kanban-col-body" id="kanban-items-done"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- View 3: Eisenhower 4-Quadrant Priority Matrix (Drag & Drop) -->
+          <div class="eisenhower-view-container" id="tasks-eisenhower-view" style="display: none;">
+            <div class="eisenhower-matrix-grid">
+              <!-- Q1: Urgent & Important (DO FIRST) -->
+              <div class="eisenhower-card quadrant-q1" data-quadrant="q1" id="eisenhower-q1">
+                <div class="quadrant-header">
+                  <div class="quadrant-title-group">
+                    <span class="quadrant-badge badge-q1" data-i18n="q1_badge">Q1: DO FIRST</span>
+                    <h4 data-i18n="q1_title">Urgent & Important 🔥</h4>
+                  </div>
+                  <span class="quadrant-count" id="count-q1">0</span>
+                </div>
+                <p class="quadrant-desc" data-i18n="q1_desc">Deadlines, critical crises & top priorities.</p>
+                <div class="quadrant-items-dropzone" id="items-q1"></div>
+              </div>
+
+              <!-- Q2: Not Urgent but Important (SCHEDULE) -->
+              <div class="eisenhower-card quadrant-q2" data-quadrant="q2" id="eisenhower-q2">
+                <div class="quadrant-header">
+                  <div class="quadrant-title-group">
+                    <span class="quadrant-badge badge-q2" data-i18n="q2_badge">Q2: SCHEDULE</span>
+                    <h4 data-i18n="q2_title">Important & Long-Term 🎯</h4>
+                  </div>
+                  <span class="quadrant-count" id="count-q2">0</span>
+                </div>
+                <p class="quadrant-desc" data-i18n="q2_desc">Strategic goals, studying, fitness & deep work.</p>
+                <div class="quadrant-items-dropzone" id="items-q2"></div>
+              </div>
+
+              <!-- Q3: Urgent but Not Important (DELEGATE) -->
+              <div class="eisenhower-card quadrant-q3" data-quadrant="q3" id="eisenhower-q3">
+                <div class="quadrant-header">
+                  <div class="quadrant-title-group">
+                    <span class="quadrant-badge badge-q3" data-i18n="q3_badge">Q3: DELEGATE</span>
+                    <h4 data-i18n="q3_title">Urgent & Minor ⚡</h4>
+                  </div>
+                  <span class="quadrant-count" id="count-q3">0</span>
+                </div>
+                <p class="quadrant-desc" data-i18n="q3_desc">Interruptions, quick chores & minor errands.</p>
+                <div class="quadrant-items-dropzone" id="items-q3"></div>
+              </div>
+
+              <!-- Q4: Not Urgent & Not Important (ELIMINATE) -->
+              <div class="eisenhower-card quadrant-q4" data-quadrant="q4" id="eisenhower-q4">
+                <div class="quadrant-header">
+                  <div class="quadrant-title-group">
+                    <span class="quadrant-badge badge-q4" data-i18n="q4_badge">Q4: ELIMINATE</span>
+                    <h4 data-i18n="q4_title">Low Priority & Leisure 🍃</h4>
+                  </div>
+                  <span class="quadrant-count" id="count-q4">0</span>
+                </div>
+                <p class="quadrant-desc" data-i18n="q4_desc">Time wasters, non-urgent backlog & leisure.</p>
+                <div class="quadrant-items-dropzone" id="items-q4"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- View 2: Interactive Visual Calendar & Time-Blocking Grid -->
+          <div class="calendar-view-container" id="calendar-view-container" style="display: none;">
+            <div class="calendar-header">
+              <div class="calendar-nav-controls">
+                <button class="btn-subtle" id="btn-cal-prev" data-i18n="cal_prev">&lt; Prev</button>
+                <h3 id="cal-month-title">October 2026</h3>
+                <button class="btn-subtle" id="btn-cal-next" data-i18n="cal_next">Next &gt;</button>
+                <button class="btn-subtle" id="btn-cal-today" data-i18n="cal_today">Today</button>
+              </div>
+              <div class="cal-legend">
+                <span class="legend-dot dot-high"></span> <span data-i18n="prio_high_short">High</span>
+                <span class="legend-dot dot-med"></span> <span data-i18n="prio_med_short">Medium</span>
+                <span class="legend-dot dot-low"></span> <span data-i18n="prio_low_short">Low</span>
+              </div>
+            </div>
+
+            <!-- Fast Date Jump Bar -->
+            <div class="cal-jump-chips" id="cal-jump-chips">
+              <span class="cal-jump-label" data-i18n="cal_quick_plan">⚡ Quick Plan:</span>
+              <button class="chip" data-offset="0" data-i18n="cal_jump_0">Today</button>
+              <button class="chip" data-offset="1" data-i18n="cal_jump_1">Tomorrow (+1d)</button>
+              <button class="chip" data-offset="3" data-i18n="cal_jump_3">In 3 Days (+3d)</button>
+              <button class="chip" data-offset="7" data-i18n="cal_jump_7">Next Week (+7d)</button>
+              <button class="chip" data-offset="10" data-i18n="cal_jump_10">In 10 Days (+10d)</button>
+              <button class="chip" data-offset="30" data-i18n="cal_jump_30">In 1 Month (+30d)</button>
+            </div>
+
+            <!-- Monthly Day Grid -->
+            <div class="calendar-month-grid">
+              <div class="cal-day-name" data-i18n="day_sun">Sun</div>
+              <div class="cal-day-name" data-i18n="day_mon">Mon</div>
+              <div class="cal-day-name" data-i18n="day_tue">Tue</div>
+              <div class="cal-day-name" data-i18n="day_wed">Wed</div>
+              <div class="cal-day-name" data-i18n="day_thu">Thu</div>
+              <div class="cal-day-name" data-i18n="day_fri">Fri</div>
+              <div class="cal-day-name" data-i18n="day_sat">Sat</div>
+            </div>
+            <div class="calendar-days-cells" id="calendar-days-cells">
+              <!-- Dynamically populated -->
+            </div>
+
+            <!-- Selected Day Agenda & Program Planner -->
+            <div class="cal-day-planner-card" id="cal-day-planner-card">
+              <div class="cal-day-planner-header">
+                <div class="cal-day-planner-title-group">
+                  <h4 id="cal-selected-day-title" data-i18n="cal_agenda_default">📅 Agenda for Selected Date</h4>
+                  <p id="cal-selected-day-subtitle" data-i18n="cal_agenda_sub_default" style="font-size: 0.8rem; color: var(--text-muted); margin: 0;">Click any date on the calendar above to schedule future events & tasks</p>
+                </div>
+                <div class="cal-day-actions">
+                  <button class="btn-primary-gradient btn-sm" id="btn-cal-add-task">
+                    <span data-i18n="cal_btn_schedule">+ Schedule for this Date</span>
+                  </button>
+                  <button class="btn-whatsapp-briefing btn-sm" id="btn-cal-share-whatsapp" title="Share this day's program on WhatsApp" data-i18n-title="title_cal_wa">
+                    <span data-i18n="cal_btn_wa">📲 WhatsApp Plan</span>
+                  </button>
+                  <button class="btn-subtle btn-sm" id="btn-cal-share-telegram" title="Send this day's program to Telegram" data-i18n-title="title_cal_tg">
+                    <span data-i18n="btn_telegram">🔔 Telegram</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- List of tasks on this specific selected date -->
+              <div class="cal-selected-day-tasks" id="cal-selected-day-tasks">
+                <!-- Dynamically populated -->
+              </div>
+            </div>
+
+            <!-- Weekly Hourly Time-Blocking Schedule -->
+            <div class="timeblock-section">
+              <h4 id="timeblock-date-title" data-i18n="timeblock_title">⏰ Daily Hourly Time-Blocking</h4>
+              <div class="timeblock-grid" id="timeblock-grid">
+                <!-- Hourly slots populated via JS -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= TAB 2: AI CHAT COMPANION ================= -->
+        <section class="tab-panel" id="tab-chat">
+          <div class="chat-container">
+            <div class="chat-header">
+              <div class="chat-nova-avatar">
+                <img src="/static/icons/favicon.png" alt="NOVA">
+                <span class="status-indicator"></span>
+              </div>
+              <div class="chat-header-text">
+                <h3 data-i18n="chat_title">NOVA AI Companion</h3>
+                <p data-i18n="chat_sub">Task-Aware & Productivity Assistant (Voice & Multilingual)</p>
+              </div>
+              <button class="btn-subtle" id="btn-clear-chat" title="Clear Chat History" data-i18n="chat_clear" data-i18n-title="title_clear_chat">Clear</button>
+            </div>
+
+            <div class="chat-messages" id="chat-messages">
+              <!-- Initial Welcome Message -->
+              <div class="message assistant">
+                <div class="msg-avatar"><img src="/static/icons/favicon.png" alt="NOVA"></div>
+                <div class="msg-bubble">
+                  <p data-i18n-html="chat_welcome_1">Hello! I'm <strong>NOVA</strong>, your personal AI assistant. 🚀</p>
+                  <p data-i18n="chat_welcome_2">I can help you organize tasks, breakdown complex goals, analyze your schedule, or just give you a boost of motivation! What would you like to accomplish?</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Suggestion Chips -->
+            <div class="chat-suggestions" id="chat-suggestions">
+              <button class="suggestion-chip" data-text="What do I have scheduled for today?" data-i18n="chat_sug_1">📅 Today's Schedule</button>
+              <button class="suggestion-chip" data-text="Show me all my high priority tasks" data-i18n="chat_sug_2">🔥 High Priority</button>
+              <button class="suggestion-chip" data-text="Give me a quick productivity motivation quote" data-i18n="chat_sug_3">⚡ Motivation</button>
+              <button class="suggestion-chip" data-text="Help me plan my study schedule for Python" data-i18n="chat_sug_4">💡 Study Plan</button>
+            </div>
+
+            <!-- Chat Input Box -->
+            <div class="chat-input-bar">
+              <input type="text" id="chat-user-input" placeholder="Ask NOVA anything or request a task..." data-i18n-placeholder="chat_input_ph" autocomplete="off">
+              <button class="icon-btn btn-mic" id="btn-chat-mic" title="Voice Input" data-i18n-title="title_voice_input">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+              </button>
+              <button class="btn-send" id="btn-send-chat">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= TAB: STICKY NOTES ================= -->
+        <section class="tab-panel" id="tab-sticky-notes">
+          <div class="sticky-board-header">
+            <div class="sticky-header-info">
+              <div class="sticky-board-tag" data-i18n="sticky_tag">📌 VISUAL MEMO BOARD</div>
+              <h3 data-i18n="sticky_title">Sticky Notes & Quick Thoughts</h3>
+              <p data-i18n="sticky_sub">Pin quick visual thoughts, memos, voice notes & organize with custom colors.</p>
+            </div>
+            <div class="sticky-header-actions">
+              <button class="btn-subtle" id="btn-quick-voice-sticky" title="Voice Dictate Sticky Note" data-i18n-title="title_voice_sticky">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+                <span data-i18n="sticky_btn_voice">Voice Note</span>
+              </button>
+              <button class="btn-primary-gradient" id="btn-open-sticky-modal">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                <span id="btn-text-new-sticky" data-i18n="btn_new_sticky">+ New Sticky Note</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Sticky Notes Filter & Color Toolbar -->
+          <div class="sticky-toolbar">
+            <div class="sticky-filter-chips" id="sticky-filter-chips">
+              <button class="chip active" data-color="all" data-i18n="sticky_all">All Notes</button>
+              <button class="chip" data-color="pinned" data-i18n="sticky_pinned">📌 Pinned</button>
+              <button class="chip chip-color chip-yellow" data-color="yellow" data-i18n="color_yellow">🟡 Yellow</button>
+              <button class="chip chip-color chip-green" data-color="green" data-i18n="color_green">🟢 Green</button>
+              <button class="chip chip-color chip-pink" data-color="pink" data-i18n="color_pink">🌸 Pink</button>
+              <button class="chip chip-color chip-blue" data-color="blue" data-i18n="color_blue">🔵 Sky Blue</button>
+              <button class="chip chip-color chip-purple" data-color="purple" data-i18n="color_purple">🟣 Lilac</button>
+              <button class="chip chip-color chip-orange" data-color="orange" data-i18n="color_orange">🟠 Orange</button>
+            </div>
+
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="text" id="sticky-search-input" placeholder="Search sticky notes..." data-i18n-placeholder="sticky_search_ph">
+            </div>
+          </div>
+
+          <!-- Sticky Notes Board Container -->
+          <div class="sticky-notes-grid" id="sticky-notes-container">
+            <div class="loading-state">
+              <div class="spinner"></div>
+              <p data-i18n="loading_stickies">Loading sticky notes...</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= TAB: HABIT TRACKER & STREAKS ================= -->
+        <section class="tab-panel" id="tab-habits">
+          <div class="habits-hero-banner">
+            <div class="habits-hero-left">
+              <div class="habit-level-badge">
+                <span id="habit-user-level-icon">⚡</span>
+                <div>
+                  <h4 id="habit-user-level-title" data-i18n="habit_level_default">Level 1: Novice Achiever</h4>
+                  <p id="habit-user-xp-sub" data-i18n="habit_xp_default">0 / 100 XP (Earn +15 XP per habit completed!)</p>
+                </div>
+              </div>
+              <div class="progress-bar-bg" style="margin-top: 10px; width: 100%;">
+                <div class="progress-bar-fill" id="habit-xp-progress-bar" style="width: 0%; background: linear-gradient(90deg, #f59e0b, #ef4444);"></div>
+              </div>
+            </div>
+
+            <div class="habits-hero-right">
+              <div class="habit-streak-card">
+                <div class="streak-flame">🔥</div>
+                <div>
+                  <div class="streak-num" id="habit-best-streak-num">0</div>
+                  <div class="streak-label" data-i18n="habit_best_streak_lbl">Best Streak Days</div>
+                </div>
+              </div>
+              <button class="btn-primary-gradient" id="btn-open-habit-modal">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                <span data-i18n="btn_new_habit">+ New Habit</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Badges Showcase Ribbon -->
+          <div class="badges-ribbon" id="badges-ribbon-container">
+            <!-- Dynamically populated badges -->
+          </div>
+
+          <!-- Habits Toolbar & Grid -->
+          <div class="habits-toolbar">
+            <div class="filter-chips" id="habit-filter-chips">
+              <button class="chip active" data-cat="all" data-i18n="habits_all">All Habits</button>
+              <button class="chip" data-cat="Health" data-i18n="cat_health_emoji">Health 🍏</button>
+              <button class="chip" data-cat="Productivity" data-i18n="cat_prod_emoji">Productivity ⚡</button>
+              <button class="chip" data-cat="Study" data-i18n="cat_study_emoji">Study 📚</button>
+              <button class="chip" data-cat="Fitness" data-i18n="cat_fitness_emoji">Fitness 🏃</button>
+              <button class="chip" data-cat="Mindset" data-i18n="cat_mindset_emoji">Mindset 🧘</button>
+            </div>
+          </div>
+
+          <div class="habits-grid" id="habits-container">
+            <div class="loading-state">
+              <div class="spinner"></div>
+              <p data-i18n="loading_habits">Loading your habit routines...</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= TAB 3: SMART NOTES ================= -->
+        <section class="tab-panel" id="tab-notes">
+          <div class="notes-header">
+            <div>
+              <h3 data-i18n="notes_title">Smart Notes & Memory</h3>
+              <p data-i18n="notes_sub">Capture thoughts, study notes, or meeting takeaways with instant AI summarization.</p>
+            </div>
+            <button class="btn-primary-gradient" id="btn-open-note-modal">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              <span data-i18n="btn_new_note">New Note</span>
+            </button>
+          </div>
+
+          <div class="notes-grid" id="notes-container">
+            <div class="loading-state">
+              <div class="spinner"></div>
+              <p data-i18n="loading_notes">Loading notes...</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= TAB: SUBSCRIPTIONS & BILL REMINDERS ================= -->
+        <section class="tab-panel" id="tab-subscriptions">
+          <div class="subs-hero-banner">
+            <div class="subs-hero-left">
+              <div class="subs-spend-card">
+                <span class="subs-label" data-i18n="subs_monthly_lbl">Total Monthly Recurring Spend</span>
+                <div class="subs-big-spend" id="subs-total-monthly-spend">$0.00 / mo</div>
+                <div class="subs-sub-stats">
+                  <span class="subs-pill" id="subs-active-count">0 Active Subscriptions</span>
+                  <span class="subs-pill next-due" id="subs-next-due-pill">No Upcoming Dues</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="subs-hero-right">
+              <button class="btn-primary-gradient" id="btn-open-subs-modal">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                <span data-i18n="btn_add_sub">+ Add Subscription</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Subscriptions Filter & Category Chips -->
+          <div class="subs-toolbar">
+            <div class="filter-chips" id="subs-filter-chips">
+              <button class="chip active" data-subcat="all" data-i18n="filter_all">All</button>
+              <button class="chip" data-subcat="Streaming" data-i18n="sub_streaming">Streaming 🎬</button>
+              <button class="chip" data-subcat="SaaS" data-i18n="sub_saas">SaaS & AI 💻</button>
+              <button class="chip" data-subcat="Utilities" data-i18n="sub_utilities">Utilities ⚡</button>
+              <button class="chip" data-subcat="Gym" data-i18n="sub_gym">Gym & Health 🏋️</button>
+              <button class="chip" data-subcat="Finance" data-i18n="sub_finance">Finance & Insurance 💳</button>
+              <button class="chip" data-subcat="Education" data-i18n="sub_education">Education 📚</button>
+            </div>
+          </div>
+
+          <div class="subs-grid" id="subscriptions-container">
+            <div class="loading-state">
+              <div class="spinner"></div>
+              <p data-i18n="loading_subs">Loading subscriptions & bills...</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= TAB 4: ANALYTICS ================= -->
+        <section class="tab-panel" id="tab-analytics">
+          <div class="analytics-header">
+            <h3 data-i18n="analytics_title">Productivity Analytics</h3>
+            <p data-i18n="analytics_sub">Real-time insights on your focus, completion rates, and workload distribution.</p>
+          </div>
+
+          <div class="analytics-cards-grid">
+            <div class="stat-card">
+              <div class="stat-title" data-i18n="stat_rate_title">Completion Rate</div>
+              <div class="stat-big-value" id="stat-rate">0%</div>
+              <div class="progress-ring-container">
+                <div class="progress-bar-bg">
+                  <div class="progress-bar-fill" id="stat-rate-bar" style="width: 0%"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-title" data-i18n="stat_total_title">Total Tasks</div>
+              <div class="stat-big-value" id="stat-total">0</div>
+              <div class="stat-sub" data-i18n="stat_total_sub">Across all categories</div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-title" data-i18n="stat_completed_title">Completed</div>
+              <div class="stat-big-value success" id="stat-completed">0</div>
+              <div class="stat-sub" id="stat-completed-sub">0 tasks finished</div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-title" data-i18n="stat_pending_title">Pending</div>
+              <div class="stat-big-value warning" id="stat-pending">0</div>
+              <div class="stat-sub" id="stat-pending-sub">Awaiting action</div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-title" data-i18n="stat_high_title">High Priority</div>
+              <div class="stat-big-value danger" id="stat-high">0</div>
+              <div class="stat-sub" data-i18n="stat_high_sub">Requires urgent focus</div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-title" data-i18n="stat_overdue_title">Overdue Tasks</div>
+              <div class="stat-big-value danger" id="stat-overdue">0</div>
+              <div class="stat-sub" data-i18n="stat_overdue_sub">Missed schedule</div>
+            </div>
+          </div>
+
+          <!-- Category Breakdown Section -->
+          <div class="card-section">
+            <h4 data-i18n="cat_breakdown_title">Workload by Category</h4>
+            <div class="category-bars" id="category-bars-container">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+
+          <!-- Feature 8: 1-Click Export & Backup Suite -->
+          <div class="card-section export-backup-section">
+            <h4 data-i18n="export_title">📄 Executive Export & Data Backup</h4>
+            <p data-i18n="export_sub" style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 16px;">
+              Export your schedules and smart notes into formatted PDF reports, Excel spreadsheets, or full JSON backups.
+            </p>
+            <div class="export-buttons-grid">
+              <button class="btn-export-card" id="btn-export-pdf">
+                <span class="export-icon">📄</span>
+                <div>
+                  <strong data-i18n="exp_pdf_title">Printable PDF Schedule</strong>
+                  <p data-i18n="exp_pdf_desc">Formatted executive timetable ready to print or save as PDF</p>
+                </div>
+              </button>
+
+              <button class="btn-export-card" id="btn-export-csv">
+                <span class="export-icon">📊</span>
+                <div>
+                  <strong data-i18n="exp_csv_title">Export CSV / Excel</strong>
+                  <p data-i18n="exp_csv_desc">Download tasks and stats compatible with Excel & Google Sheets</p>
+                </div>
+              </button>
+
+              <button class="btn-export-card" id="btn-export-json">
+                <span class="export-icon">💾</span>
+                <div>
+                  <strong data-i18n="exp_json_title">JSON Full Backup</strong>
+                  <p data-i18n="exp_json_desc">Complete offline backup of tasks, notes, habits & stickies</p>
+                </div>
+              </button>
+
+              <button class="btn-export-card" id="btn-import-json">
+                <span class="export-icon">📥</span>
+                <div>
+                  <strong data-i18n="exp_restore_title">Restore Backup</strong>
+                  <p data-i18n="exp_restore_desc">Restore entire database from a previously saved JSON file</p>
+                </div>
+              </button>
+              <input type="file" id="input-restore-json" accept=".json" style="display: none;">
+            </div>
+          </div>
+        <!-- ================= TAB 5: PLAY STORE READY ================= -->
+        <section class="tab-panel" id="tab-playstore">
+          <div class="playstore-guide-card">
+            <div class="playstore-badge" data-i18n="ps_badge">GOOGLE PLAY STORE READY</div>
+            <h2 data-i18n="ps_title">Publish NOVA AI Assistant to Google Play Store</h2>
+            <p data-i18n-html="ps_sub">This application is architected from the ground up to be deployed on Android devices and submitted to the <strong>Google Play Store</strong> using Trusted Web Activities (TWA / Bubblewrap) or Capacitor!</p>
+
+            <div class="pwa-install-box">
+              <div class="pwa-status-text">
+                <strong data-i18n="ps_install_title">Instant Installation on Device:</strong>
+                <p data-i18n="ps_install_desc">You can test this right now on any Android phone by opening the URL and tapping "Install App".</p>
+              </div>
+              <button class="btn-playstore-install" id="btn-install-pwa" data-i18n="ps_install_btn">
+                📲 Install App on Phone / Desktop
+              </button>
+            </div>
+
+            <div class="playstore-steps-grid">
+              <div class="step-card">
+                <div class="step-num">1</div>
+                <h4 data-i18n="ps_step1_t">PWA Compliance</h4>
+                <p data-i18n-html="ps_step1_d">Pre-configured with <code>manifest.json</code>, Service Worker <code>sw.js</code>, and 192x192 & 512x512 maskable adaptive icons.</p>
+                <span class="check-pill" data-i18n="ps_step1_p">✅ Ready</span>
+              </div>
+
+              <div class="step-card">
+                <div class="step-num">2</div>
+                <h4 data-i18n="ps_step2_t">Bubblewrap / TWA</h4>
+                <p data-i18n-html="ps_step2_d">Google's official CLI tool to wrap this web application into a signed <code>.aab</code> (Android App Bundle) or <code>.apk</code>.</p>
+                <code>npx @bubblewrap/cli build</code>
+              </div>
+
+              <div class="step-card">
+                <div class="step-num">3</div>
+                <h4 data-i18n="ps_step3_t">Digital Asset Links</h4>
+                <p data-i18n="ps_step3_d">Binds your domain or server to the Android app for full-screen native experience without URL bar.</p>
+                <span class="check-pill" data-i18n="ps_step3_p">✅ Included</span>
+              </div>
+
+              <div class="step-card">
+                <div class="step-num">4</div>
+                <h4 data-i18n="ps_step4_t">Play Console Upload</h4>
+                <p data-i18n-html="ps_step4_d">Upload the generated <code>app-release-bundle.aab</code> to Google Play Console, add screenshots, and publish!</p>
+                <span class="check-pill" data-i18n="ps_step4_p">🚀 Step-by-Step Guide</span>
+              </div>
+            </div>
+
+            <div class="cli-instructions">
+              <h4 data-i18n="ps_cli_title">Quick Build Commands (Run in Terminal):</h4>
+              <pre><code># 1. Install Bubblewrap CLI
+npm install -g @bubblewrap/cli
+
+# 2. Initialize Android Project from NOVA manifest
+bubblewrap init --manifest="http://your-server-url/static/manifest.json"
+
+# 3. Build signed APK and Play Store AAB
+bubblewrap build</code></pre>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- MOBILE BOTTOM NAVIGATION BAR -->
+    <nav class="mobile-nav">
+      <button class="mobile-nav-item active" data-tab="tasks">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span data-i18n="mob_tasks">Tasks</span>
+      </button>
+
+      <button class="mobile-nav-item" data-tab="chat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span data-i18n="mob_chat">AI Chat</span>
+      </button>
+
+      <button class="mobile-nav-item" data-tab="sticky-notes">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15.5 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h14a2 2 0 0 0 2-2V8.5L15.5 3z"/><path d="M15 3v6h6"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="12" y2="17"/></svg>
+        <span data-i18n="mob_stickies">Stickies</span>
+      </button>
+
+      <button class="mobile-nav-item" data-tab="habits">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+        <span data-i18n="mob_habits">Habits 🔥</span>
+      </button>
+
+      <button class="mobile-nav-item" data-tab="notes">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <span data-i18n="mob_notes">Notes</span>
+      </button>
+
+      <button class="mobile-nav-item" data-tab="analytics">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span data-i18n="mob_stats">Stats</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <!-- ================= MODALS ================= -->
+
+  <!-- Modal 1: Create / Edit Task Modal -->
+  <div class="modal-backdrop" id="task-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-task-title" data-i18n="modal_task_new">Create New Task</h3>
+        <button class="btn-close" id="btn-close-task-modal">&times;</button>
+      </div>
+      <form id="task-form">
+        <input type="hidden" id="task-id">
+        <div class="form-group">
+          <label data-i18n="lbl_task_title">Task Title *</label>
+          <input type="text" id="form-task-title" required placeholder="e.g. Python Study Session" data-i18n-placeholder="ph_task_title">
+        </div>
+        <div class="form-group">
+          <label data-i18n="lbl_desc">Description</label>
+          <textarea id="form-task-desc" rows="2" placeholder="e.g. Chapter 4 exercises and summary notes" data-i18n-placeholder="ph_task_desc"></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label data-i18n="lbl_due_date">Due Date</label>
+            <input type="date" id="form-task-date">
+          </div>
+          <div class="form-group">
+            <label data-i18n="lbl_time">Time</label>
+            <input type="time" id="form-task-time">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label data-i18n="lbl_priority">Priority</label>
+            <select id="form-task-priority">
+              <option value="Low" data-i18n="prio_low">Low</option>
+              <option value="Medium" selected data-i18n="prio_medium">Medium</option>
+              <option value="High" data-i18n="prio_high">High (Urgent)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label data-i18n="lbl_category">Category</label>
+            <select id="form-task-category">
+              <option value="General" data-i18n="cat_general">General</option>
+              <option value="Study" data-i18n="cat_study">Study</option>
+              <option value="Work" data-i18n="cat_work">Work</option>
+              <option value="Health" data-i18n="cat_health">Health</option>
+              <option value="Finance" data-i18n="cat_finance">Finance</option>
+              <option value="Personal" data-i18n="cat_personal">Personal</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label data-i18n="lbl_recurrence">🔁 Recurrence</label>
+            <select id="form-task-recurrence">
+              <option value="none" selected data-i18n="rec_none">None (One-Time)</option>
+              <option value="daily" data-i18n="rec_daily">Daily</option>
+              <option value="weekdays" data-i18n="rec_weekdays">Weekdays (Mon - Fri)</option>
+              <option value="weekly" data-i18n="rec_weekly">Weekly</option>
+              <option value="monthly" data-i18n="rec_monthly">Monthly</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label data-i18n="lbl_assignee">👥 Assignee / Team Member</label>
+          <input type="text" id="form-task-assignee" placeholder="e.g. Alex, Sarah, Self" data-i18n-placeholder="ph_assignee">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-subtle" id="btn-cancel-task" data-i18n="btn_cancel">Cancel</button>
+          <button type="submit" class="btn-primary-gradient" data-i18n="btn_save_task">Save Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 2: AI Parsed Confirmation Modal -->
+  <div class="modal-backdrop" id="ai-parsed-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 data-i18n="modal_parsed_title">✨ AI Schedule Confirmation</h3>
+        <button class="btn-close" id="btn-close-parsed-modal">&times;</button>
+      </div>
+      <div class="parsed-preview-body">
+        <p class="parsed-msg" id="parsed-message" data-i18n="parsed_msg">Here is what NOVA understood:</p>
+        <div class="parsed-details-box">
+          <div class="detail-row">
+            <span class="detail-label" data-i18n="lbl_title_colon">Title:</span>
+            <span class="detail-val" id="parsed-val-title"></span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label" data-i18n="lbl_dt_colon">Date & Time:</span>
+            <span class="detail-val" id="parsed-val-datetime"></span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label" data-i18n="lbl_prio_colon">Priority:</span>
+            <span class="detail-val" id="parsed-val-priority"></span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label" data-i18n="lbl_cat_colon">Category:</span>
+            <span class="detail-val" id="parsed-val-category"></span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-subtle" id="btn-cancel-parsed" data-i18n="btn_cancel">Cancel</button>
+        <button type="button" class="btn-primary-gradient" id="btn-confirm-parsed" data-i18n="btn_add_schedule">Add to Schedule</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2.5: Sticky Note Create / Edit Modal -->
+  <div class="modal-backdrop" id="sticky-note-modal">
+    <div class="modal-card sticky-modal-card">
+      <div class="modal-header">
+        <h3 id="modal-sticky-title" data-i18n="modal_sticky_new">📌 New Sticky Note</h3>
+        <button class="btn-close" id="btn-close-sticky-modal">&times;</button>
+      </div>
+      <form id="sticky-note-form">
+        <input type="hidden" id="sticky-id">
+        <input type="hidden" id="sticky-color" value="yellow">
+
+        <!-- Color Swatch Palette -->
+        <div class="form-group">
+          <label data-i18n="lbl_sticky_color">Sticky Note Color</label>
+          <div class="color-swatches" id="sticky-color-swatches">
+            <button type="button" class="swatch-btn color-yellow active" data-color="yellow" title="Banana Yellow"></button>
+            <button type="button" class="swatch-btn color-green" data-color="green" title="Mint Green"></button>
+            <button type="button" class="swatch-btn color-pink" data-color="pink" title="Bubblegum Pink"></button>
+            <button type="button" class="swatch-btn color-blue" data-color="blue" title="Sky Cyan"></button>
+            <button type="button" class="swatch-btn color-purple" data-color="purple" title="Lilac Purple"></button>
+            <button type="button" class="swatch-btn color-orange" data-color="orange" title="Sunset Orange"></button>
+          </div>
+        </div>
+
+        <div class="form-row" style="align-items: center; justify-content: space-between;">
+          <div class="form-group" style="flex: 1; margin-bottom: 0;">
+            <label data-i18n="lbl_title_opt">Title (Optional)</label>
+            <input type="text" id="form-sticky-title" placeholder="e.g. Quick Memo, Buy Milk, Idea..." data-i18n-placeholder="ph_sticky_title">
+          </div>
+          <div class="form-group" style="width: auto; margin-bottom: 0; padding-top: 20px;">
+            <label class="sticky-pin-checkbox" style="cursor: pointer; display: flex; align-items: center; gap: 6px; font-size: 0.85rem; font-weight: 500; color: var(--text-main);">
+              <input type="checkbox" id="form-sticky-pinned" style="cursor: pointer; width: 16px; height: 16px; accent-color: var(--color-high);">
+              <span data-i18n="lbl_pin_top">📌 Pin to Top</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-top: 14px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+            <label style="margin-bottom: 0;" data-i18n="lbl_note_content">Note Content *</label>
+            <div style="display: flex; gap: 6px;">
+              <button type="button" class="btn-subtle" id="btn-sticky-mic" style="font-size: 0.76rem; padding: 4px 8px;" title="Voice Dictation" data-i18n="btn_speak" data-i18n-title="title_voice_dictation">
+                🎙️ Speak
+              </button>
+              <button type="button" class="btn-subtle" id="btn-sticky-ai-polish" style="font-size: 0.76rem; padding: 4px 8px; color: var(--accent-cyan);" title="AI Bulletize & Polish" data-i18n="btn_ai_polish" data-i18n-title="title_ai_polish">
+                ✨ AI Polish
+              </button>
+            </div>
+          </div>
+          <textarea id="form-sticky-content" rows="4" required placeholder="Write your quick thoughts, checklist, or memory..." data-i18n-placeholder="ph_sticky_content"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label data-i18n="lbl_tags_opt">Tags (Optional)</label>
+          <input type="text" id="form-sticky-tags" placeholder="e.g. urgent, idea, groceries" data-i18n-placeholder="ph_sticky_tags">
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-subtle" id="btn-cancel-sticky" data-i18n="btn_cancel">Cancel</button>
+          <button type="submit" class="btn-primary-gradient" data-i18n="btn_save_sticky">Save Sticky Note</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 3: Note Create / Edit Modal -->
+  <div class="modal-backdrop" id="note-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-note-title" data-i18n="modal_note_new">New Smart Note</h3>
+        <button class="btn-close" id="btn-close-note-modal">&times;</button>
+      </div>
+      <form id="note-form">
+        <input type="hidden" id="note-id">
+        <div class="form-group">
+          <label data-i18n="lbl_title_req">Title *</label>
+          <input type="text" id="form-note-title" required placeholder="Note title..." data-i18n-placeholder="ph_note_title">
+        </div>
+        <div class="form-group">
+          <label data-i18n="lbl_content_req">Content *</label>
+          <textarea id="form-note-content" rows="4" required placeholder="Write your memo, key takeaways, or plan..." data-i18n-placeholder="ph_note_content"></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label data-i18n="lbl_tags">Tags</label>
+            <input type="text" id="form-note-tags" placeholder="python, numpy, study" data-i18n-placeholder="ph_note_tags">
+          </div>
+          <div class="form-group">
+            <label data-i18n="lbl_category">Category</label>
+            <select id="form-note-category">
+              <option value="General" data-i18n="cat_general">General</option>
+              <option value="Study" data-i18n="cat_study">Study</option>
+              <option value="Work" data-i18n="cat_work">Work</option>
+              <option value="Ideas" data-i18n="cat_ideas">Ideas</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-subtle" id="btn-cancel-note" data-i18n="btn_cancel">Cancel</button>
+          <button type="submit" class="btn-primary-gradient" data-i18n="btn_save_note">Save Note</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 4: Authentication & Cross-Device Sync Modal -->
+  <div class="modal-backdrop" id="auth-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-auth-title" data-i18n="modal_auth_title">🔗 Cross-Device Sync & Account</h3>
+        <button class="btn-close" id="btn-close-auth-modal">&times;</button>
+      </div>
+      <div class="auth-box">
+        <p class="auth-subtext" data-i18n="auth_subtext">Sign in with Email OTP, Mobile OTP, or Password to sync all your tasks & notes across devices!</p>
+
+        <!-- Auth Mode Tabs -->
+        <div class="auth-tabs" id="auth-tabs-bar">
+          <button type="button" class="auth-tab-btn active" id="tab-email-otp-btn" data-i18n="auth_tab_email_otp">📧 Email OTP</button>
+          <button type="button" class="auth-tab-btn" id="tab-phone-otp-btn" data-i18n="auth_tab_phone_otp">📱 Phone OTP</button>
+          <button type="button" class="auth-tab-btn" id="tab-login-btn" data-i18n="auth_tab_password">🔑 Password</button>
+          <button type="button" class="auth-tab-btn" id="tab-register-btn" data-i18n="auth_tab_create">✨ Sign Up</button>
+        </div>
+
+        <!-- OTP Login / Signup Form (Email OTP & Phone OTP) -->
+        <div id="otp-auth-box">
+          <div id="otp-step-1">
+            <div class="form-group">
+              <label id="lbl-otp-identifier" data-i18n="lbl_otp_email">Email Address *</label>
+              <input type="text" id="otp-identifier" placeholder="e.g. name@gmail.com" data-i18n-placeholder="ph_otp_email" autocomplete="off">
+            </div>
+            <button type="button" class="btn-primary-gradient" id="btn-send-login-otp" style="width: 100%; justify-content: center; margin-top: 6px;" data-i18n="btn_send_otp">
+              Send 6-Digit OTP
+            </button>
+          </div>
+
+          <form id="otp-verify-form" style="display: none;">
+            <div id="otp-sent-info" style="font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 10px;"></div>
+            <div id="otp-dev-banner" class="otp-dev-banner" style="display: none;"></div>
+            <div class="form-group">
+              <label data-i18n="lbl_enter_otp">Enter 6-Digit OTP *</label>
+              <input type="text" id="otp-code-input" maxlength="6" inputmode="numeric" required placeholder="Enter 6-digit OTP" data-i18n-placeholder="ph_ver_code" autocomplete="one-time-code">
+            </div>
+            <div class="form-group">
+              <label data-i18n="lbl_name_opt">Your Name (For New Account)</label>
+              <input type="text" id="otp-name-input" placeholder="e.g. Dhanu" data-i18n-placeholder="ph_name">
+            </div>
+            <button type="submit" class="btn-primary-gradient" id="btn-verify-login-otp" style="width: 100%; justify-content: center; margin-top: 6px;" data-i18n="btn_verify_otp">
+              Verify OTP & Sign In
+            </button>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
+              <button type="button" class="btn-subtle" id="btn-change-otp-target" style="padding: 4px 10px; font-size: 0.78rem;" data-i18n="btn_change_target">← Change</button>
+              <button type="button" class="btn-subtle" id="btn-resend-otp" style="padding: 4px 10px; font-size: 0.78rem;" data-i18n="btn_resend_otp">Resend OTP</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Password Sign In / Sign Up Form -->
+        <form id="auth-form" style="display: none;">
+          <div class="form-group" id="group-auth-name" style="display: none;">
+            <label data-i18n="lbl_your_name">Your Name *</label>
+            <input type="text" id="auth-name" placeholder="e.g. Dhanu" data-i18n-placeholder="ph_name">
+          </div>
+          <div class="form-group">
+            <label id="lbl-auth-identifier" data-i18n="lbl_email_phone">Email or Mobile Number *</label>
+            <input type="text" id="auth-identifier" required placeholder="e.g. name@gmail.com or 9876543210" data-i18n-placeholder="ph_email_phone">
+          </div>
+          <div class="form-group" id="group-auth-phone" style="display: none;">
+            <label data-i18n="lbl_phone_opt">Mobile Number (Optional)</label>
+            <input type="tel" id="auth-phone" placeholder="e.g. 9876543210" data-i18n-placeholder="ph_otp_phone">
+          </div>
+          <div class="form-group">
+            <label data-i18n="lbl_password">Password *</label>
+            <div class="password-input-wrap">
+              <input type="password" id="auth-password" required placeholder="Enter password (min 6 chars)..." data-i18n-placeholder="ph_password">
+              <button type="button" class="btn-toggle-pwd" id="btn-toggle-auth-pwd" title="Show/Hide Password">👁️</button>
+            </div>
+          </div>
+          <div id="row-forgot-link" style="display: flex; justify-content: flex-end; margin-top: -6px; margin-bottom: 12px;">
+            <a href="#" id="link-forgot-password" style="font-size: 0.8rem; color: var(--accent-cyan); text-decoration: none;" data-i18n="auth_forgot">Forgot Password?</a>
+          </div>
+          <button type="submit" class="btn-primary-gradient" style="width: 100%; justify-content: center; margin-top: 4px;" id="btn-auth-submit" data-i18n="auth_submit_login">
+            Sign In & Sync
+          </button>
+        </form>
+
+        <!-- Forgot Password Workflow Box -->
+        <div id="forgot-password-box" style="display: none;">
+          <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+            <button type="button" class="btn-subtle" id="btn-back-to-login" style="padding: 4px 10px; font-size: 0.78rem;" data-i18n="btn_back">← Back</button>
+            <h4 style="font-size: 1rem; color: var(--text-main);" data-i18n="forgot_title">Reset Account Password</h4>
+          </div>
+          <p style="font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 14px;" data-i18n="forgot_desc">
+            Enter your Email or Mobile number to receive a 6-digit verification code.
+          </p>
+          <div id="step-forgot-1">
+            <div class="form-group">
+              <label data-i18n="lbl_email_phone">Email or Mobile Number *</label>
+              <input type="text" id="forgot-identifier" placeholder="e.g. name@gmail.com or 9876543210" data-i18n-placeholder="ph_email_phone">
+            </div>
+            <button type="button" class="btn-primary-gradient" id="btn-send-reset-code" style="margin-top: 10px; width: 100%; justify-content: center;" data-i18n="forgot_step1_btn">
+              Send Verification Code
+            </button>
+          </div>
+          <div id="step-forgot-2" style="display: none;">
+            <div id="forgot-dev-banner" class="otp-dev-banner" style="display: none;"></div>
+            <div class="form-group">
+              <label data-i18n="lbl_ver_code">6-Digit Verification Code *</label>
+              <input type="text" id="forgot-code" maxlength="6" inputmode="numeric" placeholder="Enter 6-digit code" data-i18n-placeholder="ph_ver_code">
+            </div>
+            <div class="form-group">
+              <label data-i18n="lbl_new_password">New Password *</label>
+              <input type="password" id="forgot-new-password" placeholder="Min 6 characters" data-i18n-placeholder="ph_min_6">
+            </div>
+            <button type="button" class="btn-primary-gradient" id="btn-submit-new-password" style="margin-top: 10px; width: 100%; justify-content: center;" data-i18n="forgot_step2_btn">
+              Update Password & Sign In
+            </button>
+          </div>
+        </div>
+
+        <div id="auth-logged-in-box" style="display: none;">
+          <div class="user-profile-badge">
+            <div class="avatar-circle" id="user-avatar-initials">U</div>
+            <div>
+              <h4 id="user-display-name">User Name</h4>
+              <p id="user-display-email" style="font-size: 0.8rem; color: var(--text-muted);">user@gmail.com</p>
+            </div>
+          </div>
+          <div class="sync-badge-pill">
+            <span class="pulse-dot"></span> <span data-i18n="auth_synced_pill">Phone & Laptop Live Synced</span>
+          </div>
+          <button class="btn-subtle" id="btn-logout" style="width: 100%; margin-top: 16px; color: #f43f5e;" data-i18n="btn_logout">
+            Log Out from this Device
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 5: Permissions & Alarm Center Modal -->
+  <div class="modal-backdrop" id="permissions-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 data-i18n="modal_perm_title">⏰ Speaking Alarm & Permissions</h3>
+        <button class="btn-close" id="btn-close-perm-modal">&times;</button>
+      </div>
+      <div class="perm-body">
+        <p data-i18n-html="perm_intro" style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 20px;">
+          Configure automated time alerts so your phone speaks out tasks and rings alarms even <strong>without internet</strong>!
+        </p>
+
+        <!-- Permission 1: Push Notifications -->
+        <div class="perm-card">
+          <div class="perm-info">
+            <div class="perm-icon">🔔</div>
+            <div>
+              <h4 data-i18n="perm1_t">Lockscreen & Push Notifications</h4>
+              <p data-i18n="perm1_d">Show scheduled task alerts on phone lockscreen</p>
+            </div>
+          </div>
+          <button class="btn-perm-action" id="btn-perm-notification" data-i18n="btn_enable">Enable</button>
+        </div>
+
+        <!-- Permission 2: Speaking Voice Alarm -->
+        <div class="perm-card">
+          <div class="perm-info">
+            <div class="perm-icon">🗣️</div>
+            <div>
+              <h4 data-i18n="perm2_t">Speaking Voice Alarm</h4>
+              <p data-i18n="perm2_d">Speaks aloud task reminders when alarm time arrives</p>
+            </div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="switch-voice-alarm" checked>
+            <span class="slider round"></span>
+          </label>
+        </div>
+
+        <!-- Permission 3: Audible Alarm Chime -->
+        <div class="perm-card">
+          <div class="perm-info">
+            <div class="perm-icon">🔊</div>
+            <div>
+              <h4 data-i18n="perm3_t">Audible Alarm Chime (Offline)</h4>
+              <p data-i18n="perm3_d">Plays futuristic synthesized alarm sound</p>
+            </div>
+          </div>
+          <div style="display: flex; gap: 8px; align-items: center;">
+            <button class="btn-subtle" id="btn-test-sound" style="font-size: 0.75rem; padding: 6px 10px;" data-i18n="btn_test_sound">Test Sound</button>
+            <label class="switch">
+              <input type="checkbox" id="switch-sound-alarm" checked>
+              <span class="slider round"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Permission 4: Offline Engine Status -->
+        <div class="perm-card">
+          <div class="perm-info">
+            <div class="perm-icon">📴</div>
+            <div>
+              <h4 data-i18n="perm4_t">Offline Mode</h4>
+              <p data-i18n="perm4_d">Alarms and tasks work 100% offline without internet</p>
+            </div>
+          </div>
+          <span class="check-pill" data-i18n="perm4_badge">Active & Ready</span>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-primary-gradient" id="btn-save-perm" data-i18n="btn_done">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 6: Full-Screen Ringing Alarm Alert Modal -->
+  <div class="modal-backdrop alarm-overlay" id="alarm-ringing-modal">
+    <div class="modal-card alarm-ringing-card">
+      <div class="alarm-bell-animation">
+        <div class="bell-glow"></div>
+        <div class="bell-icon">⏰</div>
+      </div>
+      <div class="alarm-header-text">
+        <span class="alarm-pill" data-i18n="alarm_pill">TIME TO START TASK</span>
+        <h2 id="ringing-task-title">Task Title Here</h2>
+        <p id="ringing-task-time" style="font-size: 1.1rem; color: var(--accent-cyan); font-weight: 700;">10:00 AM</p>
+        <p id="ringing-task-desc" style="color: var(--text-secondary); margin-top: 6px;"></p>
+        <p data-i18n="alarm_hint" style="font-size: 0.85rem; color: var(--text-muted); margin-top: 8px;">
+          Dismiss alarm and start working. Mark the task complete manually when you finish!
+        </p>
+      </div>
+      <div class="alarm-actions-row">
+        <button class="btn-alarm-snooze" id="btn-alarm-snooze" title="Snooze for 5 minutes" data-i18n="alarm_snooze">
+          💤 Snooze 5 Min
+        </button>
+        <button class="btn-alarm-start" id="btn-alarm-start" title="Dismiss alarm and keep task active" data-i18n="alarm_start">
+          🚀 Start Task (Dismiss Alarm)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 7: Pomodoro Focus Mode & Ambient Sounds Modal -->
+  <div class="modal-backdrop" id="pomodoro-modal">
+    <div class="modal-card pomodoro-card">
+      <div class="modal-header">
+        <h3 data-i18n="modal_pomo_title">🍅 Pomodoro Focus & Deep Work</h3>
+        <button class="btn-close" id="btn-close-pomodoro-modal">&times;</button>
+      </div>
+      <div class="pomodoro-body">
+        
+        <!-- Mode Tabs -->
+        <div class="pomodoro-tabs">
+          <button class="pomo-tab-btn active" data-mode="focus" data-i18n="pomo_focus">🎯 Focus (25m)</button>
+          <button class="pomo-tab-btn" data-mode="shortBreak" data-i18n="pomo_short">☕ Short Break (5m)</button>
+          <button class="pomo-tab-btn" data-mode="longBreak" data-i18n="pomo_long">🌴 Long Break (15m)</button>
+        </div>
+
+        <!-- Circular Timer Display -->
+        <div class="timer-circle-container">
+          <svg class="timer-svg" viewBox="0 0 200 200">
+            <circle class="timer-bg-ring" cx="100" cy="100" r="88" />
+            <circle class="timer-progress-ring" id="pomo-progress-ring" cx="100" cy="100" r="88" />
+          </svg>
+          <div class="timer-text-overlay">
+            <span class="timer-digits" id="pomo-digits">25:00</span>
+            <span class="timer-sublabel" id="pomo-status-label" data-i18n="pomo_ready">Ready to Focus</span>
+          </div>
+        </div>
+
+        <!-- Task Linker -->
+        <div class="form-group" style="margin-top: 10px;">
+          <label data-i18n="pomo_link_lbl">Link to Active Task</label>
+          <select id="pomo-task-select" class="lang-select" style="width: 100%;">
+            <option value="" data-i18n="pomo_no_task">-- No specific task --</option>
+          </select>
+        </div>
+
+        <!-- Timer Controls -->
+        <div class="pomo-controls-row">
+          <button class="btn-pomo-primary" id="btn-pomo-start" data-i18n="pomo_start">▶ Start Focus</button>
+          <button class="btn-pomo-secondary" id="btn-pomo-pause" style="display: none;" data-i18n="pomo_pause">⏸ Pause</button>
+          <button class="btn-pomo-secondary" id="btn-pomo-reset" data-i18n="pomo_reset">🔄 Reset</button>
+        </div>
+
+        <!-- Ambient Soundscapes Player -->
+        <div class="ambient-sound-card">
+          <div class="sound-card-header">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span style="font-size: 1.2rem;">🎧</span>
+              <strong data-i18n="pomo_ambient_title">Ambient Focus Soundscapes</strong>
+            </div>
+            <button class="btn-subtle" id="btn-toggle-soundscape" style="padding: 4px 10px; font-size: 0.8rem;" data-i18n="pomo_play_sound">
+              ▶ Play Sound
+            </button>
+          </div>
+          
+          <div class="sound-options-row">
+            <button class="sound-chip active" data-sound="rain" data-i18n="sound_rain">🌧️ Rain</button>
+            <button class="sound-chip" data-sound="waves" data-i18n="sound_waves">🌊 Waves</button>
+            <button class="sound-chip" data-sound="binaural" data-i18n="sound_alpha">🧘 Alpha (432Hz)</button>
+            <button class="sound-chip" data-sound="cafe" data-i18n="sound_cafe">☕ Cafe</button>
+            <button class="sound-chip" data-sound="whitenoise" data-i18n="sound_white">💨 White Noise</button>
+          </div>
+
+          <div class="volume-slider-row">
+            <span style="font-size: 0.8rem; color: var(--text-muted);" data-i18n="pomo_vol">Volume:</span>
+            <input type="range" id="pomo-volume-slider" min="0" max="1" step="0.05" value="0.5" style="flex: 1; accent-color: var(--accent-cyan);">
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 8: AI OCR Photo & Document Scanner Modal -->
+  <div class="modal-backdrop" id="ocr-modal">
+    <div class="modal-card ocr-modal-card">
+      <div class="modal-header">
+        <h3 data-i18n="modal_ocr_title">📷 AI Document & Photo Scanner</h3>
+        <button class="btn-close" id="btn-close-ocr-modal">&times;</button>
+      </div>
+      <div class="ocr-body">
+        <p data-i18n="ocr_intro" style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 14px;">
+          Take a photo of your handwritten notes, whiteboard, or document to extract tasks & memos automatically!
+        </p>
+
+        <!-- Dropzone / Camera Action -->
+        <div class="ocr-dropzone" id="ocr-dropzone">
+          <input type="file" id="ocr-file-input" accept="image/*" style="display: none;">
+          <div class="dropzone-content" id="dropzone-content-placeholder">
+            <span style="font-size: 2.5rem;">📸</span>
+            <h4 data-i18n="ocr_drop_title">Take Photo or Select Image</h4>
+            <p data-i18n="ocr_drop_sub">Tap here to open Camera or choose from Gallery</p>
+          </div>
+          <!-- Image preview with laser scan line -->
+          <div class="ocr-preview-wrapper" id="ocr-preview-wrapper" style="display: none;">
+            <img id="ocr-preview-img" src="" alt="OCR Preview">
+            <div class="laser-scanner-line" id="laser-scanner-line"></div>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 10px; margin-top: 14px;">
+          <button class="btn-subtle" id="btn-reselect-image" style="display: none; flex: 1;" data-i18n="ocr_retake">🔄 Retake Photo</button>
+          <button class="btn-primary-gradient" id="btn-run-ocr" style="width: 100%; justify-content: center;" disabled data-i18n="ocr_scan_btn">
+            ✨ Scan with NOVA AI
+          </button>
+        </div>
+
+        <!-- OCR Results Container -->
+        <div class="ocr-results-box" id="ocr-results-box" style="display: none;">
+          <h4 data-i18n="ocr_results_title">📋 Extracted Items:</h4>
+          <div class="ocr-tasks-list" id="ocr-tasks-list">
+            <!-- Scanned tasks injected here -->
+          </div>
+          <div style="display: flex; gap: 8px; margin-top: 12px;">
+            <button class="btn-primary-gradient" id="btn-save-ocr-tasks" style="flex: 1; justify-content: center;" data-i18n="ocr_add_all">
+              🚀 Add All to Schedule
+            </button>
+            <button class="btn-subtle" id="btn-save-ocr-sticky" style="flex: 1; justify-content: center;" data-i18n="ocr_save_sticky">
+              📌 Save as Sticky Note
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 9: Habit Routine Create / Edit Modal -->
+  <div class="modal-backdrop" id="habit-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-habit-title" data-i18n="modal_habit_new">🔥 New Habit Routine</h3>
+        <button class="btn-close" id="btn-close-habit-modal">&times;</button>
+      </div>
+      <form id="habit-form">
+        <input type="hidden" id="habit-id">
+        <div class="form-group">
+          <label data-i18n="lbl_habit_title">Habit Title *</label>
+          <input type="text" id="form-habit-title" required placeholder="e.g. 30 Min Coding, Drink 3L Water, Gym Workout" data-i18n-placeholder="ph_habit_title">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label data-i18n="lbl_category">Category</label>
+            <select id="form-habit-category">
+              <option value="Health" data-i18n="cat_health_emoji">Health 🍏</option>
+              <option value="Productivity" data-i18n="cat_prod_emoji">Productivity ⚡</option>
+              <option value="Study" data-i18n="cat_study_emoji">Study 📚</option>
+              <option value="Fitness" data-i18n="cat_fitness_emoji">Fitness 🏃</option>
+              <option value="Mindset" data-i18n="cat_mindset_emoji">Mindset 🧘</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label data-i18n="lbl_frequency">Frequency</label>
+            <select id="form-habit-frequency">
+              <option value="daily" data-i18n="freq_daily">Daily (7 Days)</option>
+              <option value="weekdays" data-i18n="rec_weekdays">Weekdays (Mon - Fri)</option>
+              <option value="weekly" data-i18n="rec_weekly">Weekly</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-subtle" id="btn-cancel-habit" data-i18n="btn_cancel">Cancel</button>
+          <button type="submit" class="btn-primary-gradient" data-i18n="btn_save_habit">Save Habit (+15 XP)</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 10: PIN & Biometric Privacy Settings Modal -->
+  <div class="modal-backdrop" id="pin-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 data-i18n="modal_pin_title">🔒 Privacy & App PIN Lock</h3>
+        <button class="btn-close" id="btn-close-pin-modal">&times;</button>
+      </div>
+      <div class="perm-body">
+        <p data-i18n="pin_intro" style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 16px;">
+          Lock your tasks, sticky notes, and schedule with a 4-digit master PIN or Fingerprint biometric.
+        </p>
+
+        <form id="pin-setup-form">
+          <div class="form-group">
+            <label data-i18n="lbl_set_pin">Set 4-Digit PIN *</label>
+            <input type="password" id="form-pin-code" maxlength="6" placeholder="Enter 4-6 digits (e.g. 1234)" data-i18n-placeholder="ph_pin">
+          </div>
+
+          <div style="display: flex; gap: 8px; margin-top: 14px;">
+            <button type="submit" class="btn-primary-gradient" style="flex: 1; justify-content: center;" data-i18n="btn_save_pin">
+              Save PIN Lock
+            </button>
+            <button type="button" class="btn-subtle" id="btn-lock-now-manual" style="flex: 1; justify-content: center; color: var(--color-high);" data-i18n="btn_lock_now">
+              🔒 Lock App Now
+            </button>
+          </div>
+        </form>
+
+        <div style="margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--border-glass);">
+          <div class="perm-card" style="margin-bottom: 0;">
+            <div class="perm-info">
+              <div class="perm-icon">👆</div>
+              <div>
+                <h4 data-i18n="pin_bio_t">Biometric Fingerprint / Face</h4>
+                <p data-i18n="pin_bio_d">Unlock app instantly with phone's fingerprint sensor</p>
+              </div>
+            </div>
+            <button class="btn-perm-action" id="btn-enable-biometrics" data-i18n="btn_enable">Enable</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Glass PIN Lockscreen Overlay -->
+  <div class="pin-lockscreen modal-backdrop" id="pin-lockscreen-overlay">
+    <div class="pin-lock-card">
+      <div class="pin-lock-logo">
+        <img src="/static/icons/favicon.png" alt="NOVA">
+        <h2>NOVA AI</h2>
+        <p data-i18n="pin_protected">App is Protected with PIN</p>
+      </div>
+
+      <div class="pin-dots-display" id="pin-dots-display">
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+      </div>
+
+      <div class="pin-keypad">
+        <button class="pin-key" data-key="1">1</button>
+        <button class="pin-key" data-key="2">2</button>
+        <button class="pin-key" data-key="3">3</button>
+        <button class="pin-key" data-key="4">4</button>
+        <button class="pin-key" data-key="5">5</button>
+        <button class="pin-key" data-key="6">6</button>
+        <button class="pin-key" data-key="7">7</button>
+        <button class="pin-key" data-key="8">8</button>
+        <button class="pin-key" data-key="9">9</button>
+        <button class="pin-key pin-bio" id="btn-keypad-bio" title="Biometric Unlock">👆</button>
+        <button class="pin-key" data-key="0">0</button>
+        <button class="pin-key pin-del" id="btn-keypad-del" title="Delete">⌫</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 11: Jarvis Live AI Voice Mode Fullscreen / Modal Overlay -->
+  <div class="modal-backdrop jarvis-backdrop" id="jarvis-voice-modal">
+    <div class="jarvis-voice-card">
+      <div class="jarvis-top-bar">
+        <div class="jarvis-status-badge">
+          <span class="jarvis-status-dot"></span>
+          <span id="jarvis-status-text" data-i18n="jarvis_listening">LISTENING CONTINUOUSLY...</span>
+        </div>
+        <button class="btn-close" id="btn-close-jarvis">&times;</button>
+      </div>
+
+      <!-- 3D Glowing Pulsing Audio Orb Canvas -->
+      <div class="jarvis-orb-stage">
+        <canvas id="jarvis-audio-canvas" width="320" height="320"></canvas>
+        <div class="jarvis-center-core">
+          <span class="jarvis-core-glow"></span>
+          <div class="jarvis-core-icon">🎙️</div>
+        </div>
+      </div>
+
+      <!-- Live Voice Subtitles & Response -->
+      <div class="jarvis-dialog-box">
+        <div class="jarvis-transcript-user">
+          <span class="transcript-speaker" data-i18n="jarvis_you">YOU:</span>
+          <p id="jarvis-user-speech" data-i18n="jarvis_user_ph">Say "Schedule meeting tomorrow at 3pm", "Start Pomodoro", "Give me my daily briefing"...</p>
+        </div>
+        <div class="jarvis-transcript-ai">
+          <span class="transcript-speaker" data-i18n="jarvis_ai">JARVIS:</span>
+          <p id="jarvis-ai-speech" data-i18n="jarvis_ai_ph">I'm listening. Ask me to manage your schedule, create sticky notes, or check habits.</p>
+        </div>
+      </div>
+
+      <!-- Quick Hands-Free Voice Suggestions -->
+      <div class="jarvis-suggestions">
+        <button class="jarvis-chip" data-cmd="What is on my schedule today?" data-i18n="jarvis_sug1">📅 Today's Schedule</button>
+        <button class="jarvis-chip" data-cmd="Start a 25 minute pomodoro focus session" data-i18n="jarvis_sug2">🍅 Start Focus Mode</button>
+        <button class="jarvis-chip" data-cmd="Create a sticky note for shopping milk and eggs" data-i18n="jarvis_sug3">📌 Add Sticky Note</button>
+        <button class="jarvis-chip" data-cmd="Give me my weekly productivity coach report" data-i18n="jarvis_sug4">🧠 AI Coach Score</button>
+      </div>
+
+      <div class="jarvis-controls-row">
+        <button class="btn-jarvis-mute" id="btn-jarvis-toggle-mic">
+          <span id="jarvis-mic-label" data-i18n="jarvis_pause_mic">🔴 Pause Listening</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 12: Subscription Create / Edit Modal -->
+  <div class="modal-backdrop" id="subscription-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-subscription-title" data-i18n="modal_sub_new">💳 New Subscription / Bill</h3>
+        <button class="btn-close" id="btn-close-subscription-modal">&times;</button>
+      </div>
+      <form id="subscription-form">
+        <input type="hidden" id="subscription-id">
+        <div class="form-group">
+          <label data-i18n="lbl_sub_title">Subscription / Bill Title *</label>
+          <input type="text" id="form-sub-title" required placeholder="e.g. Netflix, Spotify, OpenAI ChatGPT Plus, Electricity Bill" data-i18n-placeholder="ph_sub_title">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label data-i18n="lbl_amount">Amount *</label>
+            <input type="number" id="form-sub-amount" step="0.01" min="0" required placeholder="e.g. 19.99">
+          </div>
+          <div class="form-group">
+            <label data-i18n="lbl_currency">Currency</label>
+            <select id="form-sub-currency">
+              <option value="USD">USD ($)</option>
+              <option value="INR">INR (₹)</option>
+              <option value="EUR">EUR (€)</option>
+              <option value="GBP">GBP (£)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label data-i18n="lbl_billing_cycle">Billing Cycle</label>
+            <select id="form-sub-cycle">
+              <option value="monthly" data-i18n="cycle_monthly">Monthly</option>
+              <option value="yearly" data-i18n="cycle_yearly">Yearly</option>
+              <option value="quarterly" data-i18n="cycle_quarterly">Quarterly</option>
+              <option value="weekly" data-i18n="cycle_weekly">Weekly</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label data-i18n="lbl_category">Category</label>
+            <select id="form-sub-category">
+              <option value="Streaming" data-i18n="sub_streaming">Streaming 🎬</option>
+              <option value="SaaS" data-i18n="sub_saas">SaaS & AI 💻</option>
+              <option value="Utilities" data-i18n="sub_utilities">Utilities ⚡</option>
+              <option value="Gym" data-i18n="sub_gym">Gym & Health 🏋️</option>
+              <option value="Finance" data-i18n="sub_finance">Finance & Insurance 💳</option>
+              <option value="Education" data-i18n="sub_education">Education 📚</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label data-i18n="lbl_next_due">Next Due Date *</label>
+          <input type="date" id="form-sub-due-date" required>
+        </div>
+        <div class="form-group">
+          <label data-i18n="lbl_sub_notes">Notes / Plan Details</label>
+          <input type="text" id="form-sub-notes" placeholder="e.g. Family plan, credit card auto-pay" data-i18n-placeholder="ph_sub_notes">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-subtle" id="btn-cancel-subscription" data-i18n="btn_cancel">Cancel</button>
+          <button type="submit" class="btn-primary-gradient" data-i18n="btn_save_sub">Save Subscription</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 13: AI Weekly Retrospective & Productivity Coach Report Modal -->
+  <div class="modal-backdrop" id="coach-modal">
+    <div class="modal-card coach-modal-card">
+      <div class="modal-header">
+        <div class="coach-header-title">
+          <span class="coach-avatar-glow">🧠</span>
+          <div>
+            <h3 data-i18n="modal_coach_title">AI Productivity Coach</h3>
+            <p data-i18n="modal_coach_sub">Weekly Deep Retrospective & Execution Analysis</p>
+          </div>
+        </div>
+        <button class="btn-close" id="btn-close-coach-modal">&times;</button>
+      </div>
+
+      <div class="coach-modal-body" id="coach-modal-body">
+        <div class="loading-state">
+          <div class="spinner"></div>
+          <p data-i18n="coach_loading">Analyzing completion velocity & cognitive workload...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 14: Telegram Bot Push Alerts & Webhook Modal -->
+  <div class="modal-backdrop" id="telegram-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 data-i18n="modal_tg_title">🔔 Real-Time Telegram Alerts & Program Sync</h3>
+        <button class="btn-close" id="btn-close-telegram-modal">&times;</button>
+      </div>
+      <div class="perm-body">
+        <p data-i18n="tg_intro" style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 12px;">
+          Receive your daily morning briefing, tomorrow's schedule alerts, and task reminders directly in Telegram.
+        </p>
+
+        <!-- Option 1: Direct 1-Click Telegram Share (No Setup Needed!) -->
+        <div style="background: rgba(0, 240, 255, 0.07); border: 1px solid rgba(0, 240, 255, 0.25); border-radius: 8px; padding: 12px; margin-bottom: 16px;">
+          <div style="font-weight: 600; font-size: 0.85rem; color: var(--accent-cyan); margin-bottom: 4px;" data-i18n="tg_instant_t">⚡ Instant 1-Click Direct Share (No Bot Setup Required)</div>
+          <p data-i18n="tg_instant_d" style="font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 8px;">
+            Open Telegram immediately with your formatted schedule to send to your "Saved Messages" or any group:
+          </p>
+          <div style="display: flex; gap: 8px;">
+            <button type="button" class="btn-primary-gradient" id="btn-direct-telegram-today" style="flex: 1; font-size: 0.8rem; padding: 6px 10px; justify-content: center;" data-i18n="tg_btn_today">
+              ☀️ Share Today's Briefing
+            </button>
+            <button type="button" class="btn-subtle" id="btn-direct-telegram-tomorrow" style="flex: 1; font-size: 0.8rem; padding: 6px 10px; justify-content: center;" data-i18n="tg_btn_tomorrow">
+              🌅 Share Tomorrow's Plan
+            </button>
+          </div>
+        </div>
+
+        <div style="text-align: center; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 12px;" data-i18n="tg_or_divider">— OR CONFIGURE AUTOMATED LIVE BOT ALARMS —</div>
+
+        <form id="telegram-form">
+          <div class="form-group">
+            <label data-i18n="lbl_tg_chat_id">Telegram Chat ID *</label>
+            <input type="text" id="form-telegram-chat-id" placeholder="e.g. 123456789 (Get from @userinfobot)" data-i18n-placeholder="ph_tg_chat_id">
+            <p data-i18n-html="tg_tip_chatid" style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px;">
+              Tip: Message <code>@userinfobot</code> on Telegram to get your numeric Chat ID.
+            </p>
+          </div>
+
+          <div class="form-group" style="margin-top: 10px;">
+            <label data-i18n="lbl_tg_token">Telegram Bot Token (Optional / From @BotFather)</label>
+            <input type="text" id="form-telegram-bot-token" placeholder="e.g. 123456789:ABCdefGhIJKlmNoPQRstuVWXyz">
+            <p data-i18n-html="tg_tip_token" style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px;">
+              Create your free bot via <code>@BotFather</code> on Telegram, copy token here & tap <b>/start</b> in your bot.
+            </p>
+          </div>
+
+          <div style="display: flex; gap: 8px; margin-top: 14px;">
+            <button type="submit" class="btn-primary-gradient" style="flex: 1; justify-content: center;" data-i18n="btn_save_tg">
+              Save Telegram Settings
+            </button>
+            <button type="button" class="btn-subtle" id="btn-test-telegram" style="flex: 1; justify-content: center;" data-i18n="btn_test_tg">
+              ⚡ Send Test Bot Alert
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 18: Audio Voice Meeting & Lecture Transcriber Modal -->
+  <div class="modal-backdrop" id="audio-recorder-modal">
+    <div class="modal-card audio-recorder-modal-card">
+      <div class="modal-header">
+        <div class="modal-title-with-icon">
+          <span class="pulse-icon">🎙️</span>
+          <div>
+            <h3 data-i18n="modal_audio_title">AI Meeting & Audio Transcriber</h3>
+            <p data-i18n="modal_audio_sub">Live audio recording, intelligent transcription & action item extraction</p>
+          </div>
+        </div>
+        <button class="btn-close" id="btn-close-audio-recorder-modal">&times;</button>
+      </div>
+
+      <div class="audio-recorder-body">
+        <!-- Live Waveform Visualizer & Timer -->
+        <div class="waveform-stage">
+          <canvas id="audio-visualizer-canvas" width="400" height="90"></canvas>
+          <div class="audio-timer-badge" id="audio-record-timer">00:00</div>
+        </div>
+
+        <div class="recorder-controls-row">
+          <button type="button" class="btn-record-main" id="btn-audio-record-toggle">
+            <span class="record-dot"></span>
+            <span id="btn-record-label" data-i18n="audio_start_rec">🔴 Start Recording</span>
+          </button>
+        </div>
+
+        <div class="divider-text"><span data-i18n="audio_or_paste">OR PASTE TRANSCRIPT / MEETING NOTES</span></div>
+
+        <div class="form-group">
+          <input type="text" id="audio-meeting-title" placeholder="Meeting Title (Optional, e.g. Sprint Planning, Physics Lecture)" data-i18n-placeholder="ph_audio_title" style="margin-bottom: 8px;">
+          <textarea id="audio-manual-transcript" rows="3" placeholder="Speak above or paste rough meeting transcript / notes here..." data-i18n-placeholder="ph_audio_text"></textarea>
+        </div>
+
+        <button type="button" class="btn-primary-gradient full-width" id="btn-process-audio-meeting" data-i18n="btn_transcribe">
+          ✨ Transcribe & Extract Action Items
+        </button>
+
+        <!-- AI Transcribe Results Section -->
+        <div class="transcribe-results-container" id="audio-transcribe-results" style="display: none;">
+          <div class="results-header">
+            <h4 data-i18n="audio_res_title">📋 Meeting Insights & Summary</h4>
+            <span class="badge-ai" data-i18n="badge_ai_extracted">AI EXTRACTED</span>
+          </div>
+          <div class="result-box" id="meeting-summary-text"></div>
+          
+          <div class="results-subheading" data-i18n="audio_takeaways">💡 Key Takeaways</div>
+          <ul class="takeaways-list" id="meeting-takeaways-list"></ul>
+
+          <div class="results-subheading" data-i18n="audio_actions">⚡ Action Items Extracted</div>
+          <div class="meeting-tasks-list" id="meeting-tasks-list"></div>
+
+          <div class="modal-footer" style="padding-top: 12px;">
+            <button type="button" class="btn-primary-gradient" id="btn-import-meeting-tasks" data-i18n="btn_import_meeting_tasks">
+              ➕ Add Action Items to My Tasks
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 19: Daily Energy & Mood Tracker Modal -->
+  <div class="modal-backdrop" id="energy-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title-with-icon">
+          <span class="pulse-icon">⚡</span>
+          <div>
+            <h3 data-i18n="modal_energy_title">Energy & Mood Tracker</h3>
+            <p data-i18n="modal_energy_sub">Monitor cognitive rhythm, peak hours & burnout risk</p>
+          </div>
+        </div>
+        <button class="btn-close" id="btn-close-energy-modal">&times;</button>
+      </div>
+      <form id="energy-log-form">
+        <!-- Energy Score Level (1-5) -->
+        <div class="form-group">
+          <label data-i18n="lbl_energy_q">How is your energy level right now? (1-5)</label>
+          <div class="energy-score-picker" id="energy-score-picker">
+            <button type="button" class="energy-btn" data-score="1" title="Drained">😴 1</button>
+            <button type="button" class="energy-btn" data-score="2" title="Low">🥱 2</button>
+            <button type="button" class="energy-btn active" data-score="3" title="Normal">⚡ 3</button>
+            <button type="button" class="energy-btn" data-score="4" title="High">🔥 4</button>
+            <button type="button" class="energy-btn" data-score="5" title="Peak Power">🚀 5</button>
+          </div>
+          <input type="hidden" id="form-energy-score" value="3">
+        </div>
+
+        <!-- Mood Pills Selector -->
+        <div class="form-group">
+          <label data-i18n="lbl_mood_state">Mood & State</label>
+          <div class="mood-pills-row" id="mood-pills-row">
+            <button type="button" class="mood-pill active" data-mood="Focused" data-i18n="mood_focused">🎯 Focused</button>
+            <button type="button" class="mood-pill" data-mood="Calm" data-i18n="mood_calm">🌿 Calm</button>
+            <button type="button" class="mood-pill" data-mood="Happy" data-i18n="mood_happy">😊 Happy</button>
+            <button type="button" class="mood-pill" data-mood="Motivated" data-i18n="mood_motivated">🏆 Motivated</button>
+            <button type="button" class="mood-pill" data-mood="Stressed" data-i18n="mood_stressed">🤯 Stressed</button>
+            <button type="button" class="mood-pill" data-mood="Tired" data-i18n="mood_tired">🥱 Tired</button>
+          </div>
+          <input type="hidden" id="form-energy-mood" value="Focused">
+        </div>
+
+        <div class="form-group">
+          <label data-i18n="lbl_energy_notes">Context / Notes (Optional)</label>
+          <input type="text" id="form-energy-notes" placeholder="e.g. Post-workout, deep study block, coffee boost" data-i18n-placeholder="ph_energy_notes">
+        </div>
+
+        <!-- Analytics & Burnout Risk Preview -->
+        <div class="energy-analytics-card" id="energy-analytics-card">
+          <div class="energy-stat-row">
+            <span><span data-i18n="energy_avg_lbl">Avg Energy (7-Day):</span> <strong id="energy-stat-avg">-</strong></span>
+            <span class="burnout-badge" id="energy-burnout-badge" data-i18n="energy_healthy">✅ Healthy Balance</span>
+          </div>
+          <p class="energy-tip" id="energy-stat-tip" data-i18n="energy_tip_default">Logging your daily energy helps NOVA schedule demanding tasks at your peak cognitive hours.</p>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-subtle" id="btn-cancel-energy" data-i18n="btn_cancel">Cancel</button>
+          <button type="submit" class="btn-primary-gradient" data-i18n="btn_save_checkin">Save Check-In</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 20: AI Web Clipper & Article Summarizer Modal -->
+  <div class="modal-backdrop" id="web-clipper-modal">
+    <div class="modal-card clipper-modal-card">
+      <div class="modal-header">
+        <div class="modal-title-with-icon">
+          <span class="pulse-icon">🌐</span>
+          <div>
+            <h3 data-i18n="modal_clipper_title">AI Web Clipper & Article Summarizer</h3>
+            <p data-i18n="modal_clipper_sub">Clip articles, web research & extract executive key insights</p>
+          </div>
+        </div>
+        <button class="btn-close" id="btn-close-web-clipper-modal">&times;</button>
+      </div>
+
+      <form id="web-clipper-form">
+        <div class="form-group">
+          <label data-i18n="lbl_clipper_url">Article / Webpage URL (Optional)</label>
+          <input type="url" id="form-clipper-url" placeholder="https://example.com/blog-post">
+        </div>
+        <div class="form-group">
+          <label data-i18n="lbl_clipper_text">Raw Article Text / Highlights *</label>
+          <textarea id="form-clipper-text" rows="4" required placeholder="Paste article text, blog post, or newsletter content here..." data-i18n-placeholder="ph_clipper_text"></textarea>
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <button type="submit" class="btn-primary-gradient" id="btn-submit-web-clip" style="flex: 1; justify-content: center;" data-i18n="btn_summarize_clip">
+            ✨ Summarize & Extract Insights
+          </button>
+        </div>
+      </form>
+
+      <!-- Clipper AI Result Box -->
+      <div class="clipper-results-container" id="clipper-results" style="display: none; margin-top: 16px;">
+        <div class="results-header">
+          <h4 id="clipper-res-title" data-i18n="clipper_res_title">Article Summary</h4>
+          <span class="badge-ai" data-i18n="badge_ai_processed">AI PROCESSED</span>
+        </div>
+        <div class="result-box" id="clipper-res-summary"></div>
+
+        <div class="results-subheading" data-i18n="clipper_takeaways">💡 Key Bullet Takeaways</div>
+        <ul class="takeaways-list" id="clipper-res-takeaways"></ul>
+
+        <div class="results-subheading" data-i18n="clipper_tasks">⚡ Suggested Action Tasks</div>
+        <div class="meeting-tasks-list" id="clipper-res-tasks"></div>
+
+        <div class="modal-footer" style="padding-top: 14px; gap: 8px;">
+          <button type="button" class="btn-subtle" id="btn-save-clip-note" data-i18n="btn_save_clip_note">
+            💾 Save to Smart Notes
+          </button>
+          <button type="button" class="btn-primary-gradient" id="btn-save-clip-tasks" data-i18n="btn_save_clip_tasks">
+            ➕ Add Tasks to Schedule
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Smartwatch / Floating Mini-Widget HUD Overlay -->
+  <div class="smartwatch-overlay" id="smartwatch-widget-overlay" style="display: none;">
+    <div class="smartwatch-frame" id="smartwatch-frame">
+      <div class="watch-header">
+        <div class="watch-time" id="watch-time">12:00</div>
+        <button class="watch-close-btn" id="btn-close-smartwatch" title="Close Mini View" data-i18n-title="title_close_watch">&times;</button>
+      </div>
+
+      <div class="watch-ring-section">
+        <div class="watch-progress-circle">
+          <span class="watch-percent" id="watch-progress-percent">0%</span>
+          <span class="watch-label" data-i18n="watch_done">DONE</span>
+        </div>
+      </div>
+
+      <div class="watch-tasks-section">
+        <div class="watch-section-title" data-i18n="watch_top_tasks">TOP TASKS</div>
+        <div class="watch-tasks-list" id="watch-tasks-list">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+
+      <div class="watch-habits-section">
+        <div class="watch-section-title" data-i18n="watch_quick_habit">QUICK HABIT</div>
+        <div class="watch-habits-list" id="watch-habits-list">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+
+      <div class="watch-controls">
+        <button class="watch-mic-btn" id="btn-watch-quick-mic" title="Quick Voice Command" data-i18n="btn_speak" data-i18n-title="title_quick_voice">🎙️ Speak</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRO UPGRADE & 3-DAY FREE TRIAL MODAL -->
+  <div class="modal-backdrop pro-modal-backdrop" id="pro-upgrade-modal">
+    <div class="modal-card pro-upgrade-card">
+      <button class="btn-close" id="btn-close-pro-modal">&times;</button>
+      
+      <div class="pro-modal-hero">
+        <div class="pro-crown-badge" data-i18n="pro_crown">👑 UNLOCK FULL NOVA AI POWER</div>
+        <h2 class="pro-headline" data-i18n="pro_headline">Supercharge Your Daily Productivity</h2>
+        <p class="pro-subheadline" data-i18n="pro_subheadline">
+          Experience world-class AI Jarvis Voice, Habit Streaks, Smart Notes & Unlimited Assistant features.
+        </p>
+
+        <!-- Dynamic 3-Day Trial Status Banner -->
+        <div class="trial-status-banner" id="trial-status-banner">
+          <div class="trial-banner-icon">⏳</div>
+          <div class="trial-banner-text">
+            <span class="trial-title" id="trial-banner-title" data-i18n="trial_active_t">3-Day Free Trial Active</span>
+            <span class="trial-subtitle" id="trial-banner-subtitle" data-i18n="trial_active_d">You have 3 days of full access. Basic tasks & sticky notes stay 100% free forever!</span>
+          </div>
+          <span class="trial-pill-countdown" id="trial-pill-countdown" data-i18n="trial_days_left">3 Days Left</span>
+        </div>
+      </div>
+
+      <!-- Currency Switcher ($ USD vs ₹ INR) -->
+      <div class="pro-currency-bar">
+        <span class="currency-label" data-i18n="pro_choose_curr">Choose Currency:</span>
+        <div class="currency-toggle-group">
+          <button type="button" class="currency-btn active" id="btn-currency-usd" data-currency="USD">
+            🇺🇸 $ USD ($1/mo)
+          </button>
+          <button type="button" class="currency-btn" id="btn-currency-inr" data-currency="INR">
+            🇮🇳 ₹ INR (₹89/mo)
+          </button>
+        </div>
+      </div>
+
+      <!-- Pricing Plans Grid -->
+      <div class="pro-pricing-cards">
+        <!-- Monthly Plan -->
+        <div class="pricing-card active" id="card-plan-monthly" data-plan="pro_monthly">
+          <div class="plan-header">
+            <div class="plan-name" data-i18n="pro_monthly_name">Monthly Plan</div>
+            <span class="plan-tag" data-i18n="pro_popular_tag">POPULAR</span>
+          </div>
+          <div class="plan-price" id="display-price-monthly">$1.00 <span class="price-period">/ month</span></div>
+          <p class="plan-desc" data-i18n="pro_monthly_desc">Cancel anytime. Perfect to try full premium AI capabilities.</p>
+          <div class="plan-radio-dot selected"></div>
+        </div>
+
+        <!-- Yearly Plan -->
+        <div class="pricing-card" id="card-plan-yearly" data-plan="pro_yearly">
+          <div class="plan-header">
+            <div class="plan-name" data-i18n="pro_yearly_name">Yearly Plan</div>
+            <span class="plan-tag savings" data-i18n="pro_save_tag">SAVE 17%</span>
+          </div>
+          <div class="plan-price" id="display-price-yearly">$10.00 <span class="price-period">/ year</span></div>
+          <p class="plan-desc" data-i18n="pro_yearly_desc">Best value! Full access for 12 months with priority AI features.</p>
+          <div class="plan-radio-dot"></div>
+        </div>
+      </div>
+
+      <!-- Feature Comparison (Free vs Pro) -->
+      <div class="feature-comparison-wrapper">
+        <h4 class="comparison-title" data-i18n="pro_comp_title">✨ What You Get with NOVA</h4>
+        <div class="comparison-table">
+          <div class="comp-row comp-header">
+            <div class="comp-feat" data-i18n="comp_h_feat">Feature</div>
+            <div class="comp-free" data-i18n="comp_h_free">Free Tier</div>
+            <div class="comp-pro" data-i18n="comp_h_pro">👑 NOVA Pro</div>
+          </div>
+          <div class="comp-row">
+            <div class="comp-feat" data-i18n="comp_f1">📝 Tasks, Kanban & Eisenhower Schedule</div>
+            <div class="comp-free"><span class="check-green" data-i18n="comp_unlim">✓ Unlimited</span></div>
+            <div class="comp-pro"><span class="check-gold" data-i18n="comp_unlim">✓ Unlimited</span></div>
+          </div>
+          <div class="comp-row">
+            <div class="comp-feat" data-i18n="comp_f2">📌 Sticky Notes & Scratchpad</div>
+            <div class="comp-free"><span class="check-green" data-i18n="comp_unlim">✓ Unlimited</span></div>
+            <div class="comp-pro"><span class="check-gold" data-i18n="comp_unlim">✓ Unlimited</span></div>
+          </div>
+          <div class="comp-row">
+            <div class="comp-feat" data-i18n="comp_f3">🎙️ Live Jarvis 3D Voice Hands-Free Companion</div>
+            <div class="comp-free"><span class="cross-gray" data-i18n="comp_trial_only">3-Day Trial Only</span></div>
+            <div class="comp-pro"><span class="check-gold" data-i18n="comp_unlim_247">✓ Unlimited 24/7</span></div>
+          </div>
+          <div class="comp-row">
+            <div class="comp-feat" data-i18n="comp_f4">🔥 Habit Streaks, Level XP & Badges</div>
+            <div class="comp-free"><span class="cross-gray" data-i18n="comp_trial_only">3-Day Trial Only</span></div>
+            <div class="comp-pro"><span class="check-gold" data-i18n="comp_unlim">✓ Unlimited</span></div>
+          </div>
+          <div class="comp-row">
+            <div class="comp-feat" data-i18n="comp_f5">🧠 Smart Markdown Notes & AI Polisher</div>
+            <div class="comp-free"><span class="cross-gray" data-i18n="comp_trial_only">3-Day Trial Only</span></div>
+            <div class="comp-pro"><span class="check-gold" data-i18n="comp_unlim">✓ Unlimited</span></div>
+          </div>
+          <div class="comp-row">
+            <div class="comp-feat" data-i18n="comp_f6">💳 Subscriptions Tracker & Payment Alerts</div>
+            <div class="comp-free"><span class="cross-gray" data-i18n="comp_trial_only">3-Day Trial Only</span></div>
+            <div class="comp-pro"><span class="check-gold" data-i18n="comp_unlim">✓ Unlimited</span></div>
+          </div>
+          <div class="comp-row">
+            <div class="comp-feat" data-i18n="comp_f7">🎙️ Audio Meeting & Lecture Transcriber</div>
+            <div class="comp-free"><span class="cross-gray" data-i18n="comp_trial_only">3-Day Trial Only</span></div>
+            <div class="comp-pro"><span class="check-gold" data-i18n="comp_unlim">✓ Unlimited</span></div>
+          </div>
+          <div class="comp-row">
+            <div class="comp-feat" data-i18n="comp_f8">🌐 AI Web Clipper & Article Summarizer</div>
+            <div class="comp-free"><span class="cross-gray" data-i18n="comp_trial_only">3-Day Trial Only</span></div>
+            <div class="comp-pro"><span class="check-gold" data-i18n="comp_unlim">✓ Unlimited</span></div>
+          </div>
+          <div class="comp-row">
+            <div class="comp-feat" data-i18n="comp_f9">✈️ Telegram Bot Instant Daily Alerts</div>
+            <div class="comp-free"><span class="cross-gray" data-i18n="comp_trial_only">3-Day Trial Only</span></div>
+            <div class="comp-pro"><span class="check-gold" data-i18n="comp_unlim">✓ Unlimited</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Payment Method Selection -->
+      <div class="payment-method-box">
+        <label class="payment-label" data-i18n="pro_pay_method">Select Payment Method:</label>
+        <div class="payment-options-grid">
+          <label class="pay-option active">
+            <input type="radio" name="pay_method" value="upi" checked>
+            <span class="pay-name" data-i18n="pay_upi">🇮🇳 UPI / QR Code (GPay, PhonePe, Paytm, BHIM)</span>
+          </label>
+          <label class="pay-option">
+            <input type="radio" name="pay_method" value="card">
+            <span class="pay-name" data-i18n="pay_card">💳 Credit / Debit Card (RuPay, Visa, Master)</span>
+          </label>
+          <label class="pay-option">
+            <input type="radio" name="pay_method" value="netbanking">
+            <span class="pay-name" data-i18n="pay_netbanking">🏦 Net Banking & Wallets</span>
+          </label>
+          <label class="pay-option">
+            <input type="radio" name="pay_method" value="stripe">
+            <span class="pay-name" data-i18n="pay_intl">🌍 International Card / PayPal ($ USD)</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Action Button -->
+      <div class="pro-modal-actions">
+        <button type="button" class="btn-activate-pro" id="btn-submit-activate-pro">
+          <span data-i18n="pro_activate_btn_prefix">⚡ Activate NOVA Pro Now</span> (<span id="btn-activate-price-text">$1.00 / mo</span>)
+        </button>
+        <div class="pro-guarantee-text" data-i18n="pro_guarantee">🔒 Secure 256-Bit Encrypted Payment • Instant Pro Access</div>
+      </div>
+
+      <!-- Testing Helper Reset -->
+      <div class="trial-debug-footer">
+        <button type="button" class="btn-reset-trial-link" id="btn-reset-trial-test" data-i18n="pro_reset_trial">
+          🔄 Reset 3-Day Free Trial (Testing)
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
+
