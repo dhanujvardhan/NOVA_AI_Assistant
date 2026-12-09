@@ -5,24 +5,63 @@ import datetime
 from typing import Dict, Any, List, Optional
 from dotenv import load_dotenv
 
-load_dotenv()
+load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"))
 
-OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
+
+def _is_valid_key(val: Optional[str]) -> bool:
+    if not val:
+        return False
+    cleaned = val.strip()
+    return len(cleaned) >= 10 and "YOUR_API_KEY" not in cleaned
+
+
+def resolve_ai_config() -> tuple[Optional[str], Optional[str], str]:
+    """Resolves (api_key, base_url, model) supporting free Groq, Gemini, OpenRouter, or OpenAI."""
+    groq_key = os.getenv("GROQ_API_KEY", "").strip()
+    gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
+    openrouter_key = os.getenv("OPENROUTER_API_KEY", "").strip()
+    openai_key = os.getenv("OPENAI_API_KEY", "").strip()
+    custom_base = os.getenv("OPENAI_BASE_URL", "").strip() or None
+    custom_model = os.getenv("AI_MODEL", "").strip() or None
+
+    if _is_valid_key(groq_key):
+        return groq_key, custom_base or "https://api.groq.com/openai/v1", custom_model or "llama-3.3-70b-versatile"
+    if _is_valid_key(gemini_key):
+        return gemini_key, custom_base or "https://generativelanguage.googleapis.com/v1beta/openai/", custom_model or "gemini-3.5-flash-lite"
+    if _is_valid_key(openrouter_key):
+        return openrouter_key, custom_base or "https://openrouter.ai/api/v1", custom_model or "meta-llama/llama-3.3-70b-instruct:free"
+    if _is_valid_key(openai_key):
+        if openai_key.startswith("gsk_"):
+            return openai_key, custom_base or "https://api.groq.com/openai/v1", custom_model or "llama-3.3-70b-versatile"
+        if openai_key.startswith("AIza") or openai_key.startswith("AQ."):
+            return openai_key, custom_base or "https://generativelanguage.googleapis.com/v1beta/openai/", custom_model or "gemini-3.5-flash-lite"
+        if openai_key.startswith("sk-or-"):
+            return openai_key, custom_base or "https://openrouter.ai/api/v1", custom_model or "meta-llama/llama-3.3-70b-instruct:free"
+        return openai_key, custom_base, custom_model or "gpt-4o-mini"
+
+    return None, None, "gpt-4o-mini"
+
+
+def get_ai_model() -> str:
+    _, _, model = resolve_ai_config()
+    return model
 
 
 def is_openai_configured() -> bool:
-    """Check if a valid non-placeholder OpenAI key is present."""
-    if not OPENAI_API_KEY or "YOUR_API_KEY" in OPENAI_API_KEY or len(OPENAI_API_KEY.strip()) < 10:
-        return False
-    return True
+    """Check if any valid non-placeholder AI API key (Groq/Gemini/OpenRouter/OpenAI) is present."""
+    api_key, _, _ = resolve_ai_config()
+    return api_key is not None
 
 
 def get_openai_client():
-    if not is_openai_configured():
+    api_key, base_url, _ = resolve_ai_config()
+    if not api_key:
         return None
     try:
         from openai import OpenAI
-        return OpenAI(api_key=OPENAI_API_KEY)
+        if base_url:
+            return OpenAI(api_key=api_key, base_url=base_url)
+        return OpenAI(api_key=api_key)
     except Exception:
         return None
 
@@ -221,7 +260,7 @@ Analyze the user's natural language input (which may be in English, Hindi, or Hi
 
 Respond ONLY with valid JSON. No markdown ticks, no preamble."""
             response = client.chat.completions.create(
-                model="gpt-4o-mini",
+                model=get_ai_model(),
                 messages=[
                     {"role": "system", "content": system_prompt},
                     {"role": "user", "content": prompt}
@@ -263,7 +302,7 @@ def generate_subtasks(task_title: str, task_description: Optional[str] = None) -
         try:
             prompt = f"Task: {task_title}\nDetails: {task_description or 'None'}"
             response = client.chat.completions.create(
-                model="gpt-4o-mini",
+                model=get_ai_model(),
                 messages=[
                     {"role": "system", "content": "You are a productivity expert. Break the given task into 3 to 5 clear, actionable, short subtasks. Return a pure JSON array of strings, e.g. [\"Step 1\", \"Step 2\", \"Step 3\"]. No formatting, just valid JSON."},
                     {"role": "user", "content": prompt}
@@ -464,7 +503,7 @@ Capabilities:
             messages.append({"role": "user", "content": message})
 
             response = client.chat.completions.create(
-                model="gpt-4o-mini",
+                model=get_ai_model(),
                 messages=messages,
                 temperature=0.6,
                 max_tokens=400
@@ -587,7 +626,7 @@ Return strictly a JSON object formatted as:
 {{"title_suggestion": "...", "polished_text": "..."}}
 """
             response = client.chat.completions.create(
-                model="gpt-3.5-turbo",
+                model=get_ai_model(),
                 messages=[{"role": "user", "content": prompt}],
                 temperature=0.4,
                 max_tokens=300
@@ -673,7 +712,7 @@ Return strictly a JSON object formatted as:
 }}
 """
             response = client.chat.completions.create(
-                model="gpt-4o-mini",
+                model=get_ai_model(),
                 messages=[
                     {
                         "role": "user",
@@ -774,7 +813,7 @@ Return a JSON object in this exact schema (write all string values in {"Hindi (D
 Respond ONLY with valid JSON."""
 
             response = client.chat.completions.create(
-                model="gpt-4o-mini",
+                model=get_ai_model(),
                 messages=[{"role": "user", "content": prompt}],
                 temperature=0.3,
                 max_tokens=500
@@ -871,7 +910,7 @@ Respond in valid JSON matching this schema:
 Respond ONLY with JSON."""
 
             response = client.chat.completions.create(
-                model="gpt-4o-mini",
+                model=get_ai_model(),
                 messages=[{"role": "user", "content": prompt}],
                 temperature=0.3,
                 max_tokens=600
@@ -930,7 +969,7 @@ Respond in valid JSON matching:
 Respond ONLY with JSON."""
 
             response = client.chat.completions.create(
-                model="gpt-4o-mini",
+                model=get_ai_model(),
                 messages=[{"role": "user", "content": prompt}],
                 temperature=0.3,
                 max_tokens=500
@@ -974,7 +1013,7 @@ Respond in JSON matching:
 Respond ONLY with JSON array."""
 
             response = client.chat.completions.create(
-                model="gpt-4o-mini",
+                model=get_ai_model(),
                 messages=[{"role": "user", "content": prompt}],
                 temperature=0.4,
                 max_tokens=500
