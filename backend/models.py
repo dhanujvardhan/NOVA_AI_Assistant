@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Boolean, Text, ForeignKey
+from sqlalchemy import Column, Integer, String, Boolean, Text, ForeignKey, DateTime
 from sqlalchemy.orm import relationship
 from database import Base
 import datetime
@@ -18,9 +18,13 @@ class User(Base):
     telegram_chat_id = Column(String, nullable=True)  # Telegram Real-time Alerts
     telegram_bot_token = Column(String, nullable=True)  # Custom Telegram Bot Token
     persona = Column(String, default="default")  # default, drill_sergeant, study_buddy, executive, zen
+    is_admin = Column(Boolean, default=False)  # Built-in Admin Flag
     is_pro = Column(Boolean, default=False)  # PRO Subscriber
     trial_ends_at = Column(String, default=lambda: (datetime.datetime.now() + datetime.timedelta(days=3)).isoformat())  # 3-Day Free Trial
-    pro_expires_at = Column(String, nullable=True)  # Pro Subscription Expiry
+    pro_expires_at = Column(String, nullable=True)  # Pro Subscription Expiry (ISO String)
+    pro_expiry = Column(DateTime, nullable=True)  # Pro Subscription Expiry (DateTime)
+    razorpay_order_id = Column(String, nullable=True)
+    razorpay_payment_id = Column(String, nullable=True)
     subscription_plan = Column(String, default="trial")  # trial, pro_monthly, pro_yearly, free_expired
     subscription_currency = Column(String, default="USD")  # USD ($1/mo) or INR (Rs 89/mo)
     created_at = Column(String, default=lambda: datetime.datetime.now().isoformat())
@@ -33,6 +37,7 @@ class User(Base):
     projects = relationship("Project", back_populates="owner", cascade="all, delete-orphan")
     energy_logs = relationship("EnergyLog", back_populates="owner", cascade="all, delete-orphan")
     flashcards = relationship("Flashcard", back_populates="owner", cascade="all, delete-orphan")
+    payments = relationship("Payment", back_populates="owner", cascade="all, delete-orphan")
 
 
 class Task(Base):
@@ -203,3 +208,22 @@ class OTPCode(Base):
     attempts = Column(Integer, default=0)
     used = Column(Boolean, default=False)
     created_at = Column(String, default=lambda: datetime.datetime.now().isoformat())
+
+
+class Payment(Base):
+    __tablename__ = "payments"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), default=1, index=True)
+    payment_method = Column(String, nullable=False)  # "razorpay" or "direct_upi_bank"
+    plan = Column(String, nullable=False)  # "monthly" or "yearly"
+    amount = Column(Integer, nullable=False)
+    currency = Column(String, default="INR")
+    order_id = Column(String, nullable=True, index=True)
+    payment_id_or_utr = Column(String, unique=True, index=True, nullable=False)
+    proof_url = Column(String, nullable=True)
+    rejection_reason = Column(String, nullable=True)
+    status = Column(String, default="created")  # created, pending_verification, paid, rejected, failed
+    created_at = Column(DateTime, default=datetime.datetime.now)
+
+    owner = relationship("User", back_populates="payments")

@@ -31,7 +31,7 @@ def get_db():
 
 def init_db():
     """Initializes tables and ensures schema migrations are applied."""
-    from models import User, Task, Note, StickyNote, Habit, Subscription, Project, EnergyLog, Flashcard, ChatHistory, OTPCode
+    from models import User, Task, Note, StickyNote, Habit, Subscription, Project, EnergyLog, Flashcard, ChatHistory, OTPCode, Payment
     Base.metadata.create_all(bind=engine)
 
     # Safely check and add any missing columns in tasks, notes, users, chat_history
@@ -85,12 +85,28 @@ def init_db():
             c.execute("ALTER TABLE users ADD COLUMN telegram_bot_token TEXT")
         if "persona" not in user_cols:
             c.execute("ALTER TABLE users ADD COLUMN persona TEXT DEFAULT 'default'")
+        if "is_admin" not in user_cols:
+            c.execute("ALTER TABLE users ADD COLUMN is_admin BOOLEAN DEFAULT 0")
         if "is_pro" not in user_cols:
             c.execute("ALTER TABLE users ADD COLUMN is_pro BOOLEAN DEFAULT 0")
         if "trial_ends_at" not in user_cols:
             c.execute("ALTER TABLE users ADD COLUMN trial_ends_at TEXT")
         if "pro_expires_at" not in user_cols:
             c.execute("ALTER TABLE users ADD COLUMN pro_expires_at TEXT")
+        if "pro_expiry" not in user_cols:
+            c.execute("ALTER TABLE users ADD COLUMN pro_expiry DATETIME")
+        if "razorpay_order_id" not in user_cols:
+            c.execute("ALTER TABLE users ADD COLUMN razorpay_order_id TEXT")
+        if "razorpay_payment_id" not in user_cols:
+            c.execute("ALTER TABLE users ADD COLUMN razorpay_payment_id TEXT")
+
+        # Migrate payments table
+        c.execute("PRAGMA table_info(payments)")
+        pay_cols = [row[1] for row in c.fetchall()]
+        if "proof_url" not in pay_cols:
+            c.execute("ALTER TABLE payments ADD COLUMN proof_url TEXT")
+        if "rejection_reason" not in pay_cols:
+            c.execute("ALTER TABLE payments ADD COLUMN rejection_reason TEXT")
         if "subscription_plan" not in user_cols:
             c.execute("ALTER TABLE users ADD COLUMN subscription_plan TEXT DEFAULT 'trial'")
         if "subscription_currency" not in user_cols:

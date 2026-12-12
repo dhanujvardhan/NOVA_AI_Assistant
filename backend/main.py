@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Depends, HTTPException, Query, status, Response
+from fastapi import FastAPI, Depends, HTTPException, Query, status, Response, UploadFile, File, Form, Header
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
@@ -7,12 +7,17 @@ from typing import List, Optional
 import os
 import re
 import json
+import uuid
 import secrets
 import smtplib
 from email.message import EmailMessage
 import datetime
 import urllib.request
 import urllib.parse
+from dotenv import load_dotenv
+import razorpay
+
+load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"))
 
 from database import engine, Base, SessionLocal, init_db, get_db
 import models
@@ -39,7 +44,8 @@ from schemas import (
     AIBriefingResponse,
     UserRegister, UserLogin, GoogleAuthRequest, UserResponse, AuthTokenResponse,
     ForgotPasswordRequest, ResetPasswordRequest,
-    OTPSendRequest, OTPSendResponse, OTPVerifyRequest
+    OTPSendRequest, OTPSendResponse, OTPVerifyRequest,
+    PaymentCreateOrderRequest, PaymentVerifyRequest, PaymentSubmitUTRRequest, AdminPaymentRejectRequest
 )
 import ai_service
 import auth
@@ -49,11 +55,52 @@ import random
 # Initialize database and tables
 init_db()
 
+
+def ensure_built_in_admin_user():
+    """Ensures the built-in Admin account (dhanujdvg@gmail.com) exists with is_admin=True & is_pro=True."""
+    admin_email = (os.getenv("ADMIN_EMAIL") or "dhanujdvg@gmail.com").strip().lower()
+    admin_password = (os.getenv("ADMIN_PASSWORD") or "dhanuj").strip()
+    if not admin_email or not admin_password:
+        return
+    db = SessionLocal()
+    try:
+        user = db.query(models.User).filter(models.User.email == admin_email).first()
+        hashed_pw = auth.hash_password(admin_password)
+        if not user:
+            user = models.User(
+                email=admin_email,
+                name="Dhanuj (Admin)",
+                hashed_password=hashed_pw,
+                provider="local",
+                is_admin=True,
+                is_pro=True,
+                subscription_plan="pro_yearly",
+                subscription_currency="INR",
+                created_at=datetime.datetime.now().isoformat(),
+            )
+            db.add(user)
+        else:
+            user.is_admin = True
+            user.is_pro = True
+            if not user.hashed_password or not auth.verify_password(admin_password, user.hashed_password):
+                user.hashed_password = hashed_pw
+        db.commit()
+    except Exception as exc:
+        print("Admin startup seed notice:", exc)
+    finally:
+        db.close()
+
+
 app = FastAPI(
     title="NOVA AI Assistant",
     description="Personal AI Assistant & Smart Task Scheduler with Multi-Device Sync & Alarms",
     version="2.1.0"
 )
+
+
+@app.on_event("startup")
+def on_startup_seed_admin():
+    ensure_built_in_admin_user()
 
 # Enable CORS for Mobile Apps (Capacitor/Cordova/Play Store), PWAs, and Web clients
 app.add_middleware(
@@ -205,7 +252,7 @@ def register(user_in: UserRegister, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(new_user)
 
-    token = auth.create_access_token({"sub": str(new_user.id), "email": new_user.email})
+    token = auth.create_access_token({"sub": str(new_user.id), "email": new_user.email, "is_admin": bool(new_user.is_admin)})
     return {"access_token": token, "token_type": "bearer", "user": new_user}
 
 
@@ -230,7 +277,7 @@ def login(login_in: UserLogin, db: Session = Depends(get_db)):
     if not auth.verify_password(pw, user.hashed_password):
         raise HTTPException(status_code=401, detail="Invalid email/phone or incorrect password.")
 
-    token = auth.create_access_token({"sub": str(user.id), "email": user.email})
+    token = auth.create_access_token({"sub": str(user.id), "email": user.email, "is_admin": bool(user.is_admin)})
     return {"access_token": token, "token_type": "bearer", "user": user}
 
 
@@ -343,7 +390,7 @@ def verify_otp_login(req: OTPVerifyRequest, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(user)
 
-    token = auth.create_access_token({"sub": str(user.id), "email": user.email})
+    token = auth.create_access_token({"sub": str(user.id), "email": user.email, "is_admin": bool(user.is_admin)})
     return {"access_token": token, "token_type": "bearer", "user": user}
 
 
@@ -377,7 +424,7 @@ def google_auth(g_in: GoogleAuthRequest, db: Session = Depends(get_db)):
         db.commit()
         db.refresh(user)
 
-    token = auth.create_access_token({"sub": str(user.id), "email": user.email})
+    token = auth.create_access_token({"sub": str(user.id), "email": user.email, "is_admin": bool(user.is_admin)})
     return {"access_token": token, "token_type": "bearer", "user": user}
 
 
@@ -426,11 +473,12 @@ def reset_password(req: ResetPasswordRequest, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(user)
 
-    token = auth.create_access_token({"sub": str(user.id), "email": user.email})
+    token = auth.create_access_token({"sub": str(user.id), "email": user.email, "is_admin": bool(user.is_admin)})
     return {"access_token": token, "token_type": "bearer", "user": user}
 
 
 @app.get("/auth/me", response_model=UserResponse)
+@app.get("/api/auth/me", response_model=UserResponse)
 def get_me(current_user: models.User = Depends(auth.get_current_user_optional)):
     return current_user
 
@@ -2322,12 +2370,67 @@ PRICING_PLANS = {
     "INR": {
         "currency": "INR",
         "symbol": "₹",
-        "monthly_price": 89.00,
-        "yearly_price": 899.00,
-        "monthly_formatted": "₹89.00 / mo",
-        "yearly_formatted": "₹899.00 / yr (Save 16%)"
+        "monthly_price": 199.00,
+        "yearly_price": 1499.00,
+        "monthly_formatted": "₹199 / mo",
+        "yearly_formatted": "₹1,499 / yr (Save 37%)"
     }
 }
+
+
+PRO_PLAN_CATALOG = {
+    "monthly": {"amount": 199, "days": 30, "label": "Monthly Plan (₹199)"},
+    "yearly": {"amount": 1499, "days": 365, "label": "Yearly Plan (₹1,499)"},
+}
+
+
+def normalize_pro_plan(plan: Optional[str]) -> tuple[str, int, int]:
+    """Normalizes plan name into (plan_key, amount_inr, duration_days)."""
+    p = (plan or "monthly").strip().lower()
+    if p in ("monthly", "pro_monthly"):
+        return "monthly", PRO_PLAN_CATALOG["monthly"]["amount"], PRO_PLAN_CATALOG["monthly"]["days"]
+    if p in ("yearly", "pro_yearly"):
+        return "yearly", PRO_PLAN_CATALOG["yearly"]["amount"], PRO_PLAN_CATALOG["yearly"]["days"]
+    raise HTTPException(status_code=400, detail="Invalid plan. Choose 'monthly' or 'yearly'.")
+
+
+def get_merchant_payout_details() -> dict:
+    """Loads merchant UPI & bank payout details from environment variables."""
+    return {
+        "merchant_name": os.getenv("MERCHANT_NAME", "DHANUJ VARDHAN GOYAL").strip(),
+        "merchant_upi_id": os.getenv("MERCHANT_UPI_ID", "dhanujvardhan0123@okhdfcbank").strip(),
+        "merchant_upi_number": os.getenv("MERCHANT_UPI_NUMBER", "9351064880").strip(),
+        "merchant_bank_name": os.getenv("MERCHANT_BANK_NAME", "HDFC Bank Ltd").strip(),
+        "merchant_account_number": os.getenv("MERCHANT_ACCOUNT_NUMBER", "99999351064880").strip(),
+        "merchant_ifsc": os.getenv("MERCHANT_IFSC", "HDFC0001076").strip(),
+    }
+
+
+def activate_user_pro_plan(
+    user: models.User,
+    plan_key: str,
+    days: int,
+    currency: str = "INR",
+    razorpay_order_id: Optional[str] = None,
+    razorpay_payment_id: Optional[str] = None,
+) -> datetime.datetime:
+    """Extends or activates PRO subscription and syncs both pro_expiry and pro_expires_at."""
+    now = datetime.datetime.now()
+    base_dt = now
+    if user.is_pro and user.pro_expiry and user.pro_expiry > now:
+        base_dt = user.pro_expiry
+    expiry_dt = base_dt + datetime.timedelta(days=days)
+
+    user.is_pro = True
+    user.pro_expiry = expiry_dt
+    user.pro_expires_at = expiry_dt.isoformat()
+    user.subscription_plan = f"pro_{plan_key}"
+    user.subscription_currency = currency.upper()
+    if razorpay_order_id:
+        user.razorpay_order_id = razorpay_order_id
+    if razorpay_payment_id:
+        user.razorpay_payment_id = razorpay_payment_id
+    return expiry_dt
 
 
 @app.get("/subscription/status", response_model=AppSubscriptionStatusResponse)
@@ -2362,25 +2465,35 @@ def get_app_subscription_status(
         trial_days_left = 3
         trial_hours_left = 72
 
-    # Check Pro status
+    # Check Pro status (supports both DateTime pro_expiry and legacy ISO string pro_expires_at)
     is_pro = bool(current_user.is_pro)
-    if is_pro and current_user.pro_expires_at:
+    exp_dt = current_user.pro_expiry
+    if not exp_dt and current_user.pro_expires_at:
         try:
             exp_dt = datetime.datetime.fromisoformat(current_user.pro_expires_at)
-            if exp_dt < now:
-                is_pro = False
-                current_user.is_pro = False
-                current_user.subscription_plan = "free_expired"
-                db.commit()
         except Exception:
-            pass
+            exp_dt = None
+    if is_pro and exp_dt:
+        if exp_dt < now:
+            is_pro = False
+            current_user.is_pro = False
+            current_user.subscription_plan = "free_expired"
+            db.commit()
+        elif not current_user.pro_expiry:
+            current_user.pro_expiry = exp_dt
+            db.commit()
 
     can_access_pro = is_pro or trial_active
+    pending_payment = db.query(models.Payment).filter(
+        models.Payment.user_id == current_user.id,
+        models.Payment.status == "pending_verification"
+    ).order_by(models.Payment.id.desc()).first()
 
     return {
         "user_id": current_user.id,
         "name": current_user.name,
         "email": current_user.email,
+        "is_admin": bool(current_user.is_admin),
         "is_pro": is_pro,
         "subscription_plan": current_user.subscription_plan or ("trial" if trial_active else "free_expired"),
         "subscription_currency": current_user.subscription_currency or "USD",
@@ -2390,6 +2503,8 @@ def get_app_subscription_status(
         "trial_is_active": trial_active,
         "pro_expires_at": current_user.pro_expires_at,
         "can_access_pro": can_access_pro,
+        "has_pending_payment": bool(pending_payment),
+        "pending_utr": pending_payment.payment_id_or_utr if pending_payment else None,
         "free_features": ["tasks", "sticky-notes"],
         "pro_features": [
             "chat", "habits", "notes", "subscriptions", "projects", 
@@ -2416,6 +2531,7 @@ def activate_app_subscription(
     current_user.is_pro = True
     current_user.subscription_plan = req.plan
     current_user.subscription_currency = req.currency.upper()
+    current_user.pro_expiry = expiry
     current_user.pro_expires_at = expiry.isoformat()
     db.commit()
     db.refresh(current_user)
@@ -2443,9 +2559,402 @@ def reset_trial(
     current_user.is_pro = False
     current_user.subscription_plan = "trial"
     current_user.trial_ends_at = trial_dt.isoformat()
+    current_user.pro_expiry = None
     current_user.pro_expires_at = None
     db.commit()
     return {"message": "3-day free trial reset successfully!", "trial_ends_at": current_user.trial_ends_at}
+
+
+# =====================================================================
+# DUAL-MODE PRO PAYMENT ENDPOINTS (RAZORPAY + DIRECT UPI / BANK UTR)
+# =====================================================================
+
+@app.post("/api/payment/create-order")
+def create_razorpay_order(
+    req: PaymentCreateOrderRequest,
+    current_user: models.User = Depends(auth.get_current_user_optional),
+    db: Session = Depends(get_db)
+):
+    """Mode A: Creates a Razorpay order in INR (amount * 100 paise) for the selected PRO plan."""
+    if current_user.id == 1 and current_user.email == "user@nova.ai":
+        raise HTTPException(status_code=401, detail="Please sign in first before upgrading to PRO.")
+    plan_key, amount_inr, _ = normalize_pro_plan(req.plan)
+    key_id = (os.getenv("RAZORPAY_KEY_ID") or "").strip()
+    key_secret = (os.getenv("RAZORPAY_KEY_SECRET") or "").strip()
+
+    if not key_id or not key_secret:
+        raise HTTPException(
+            status_code=400,
+            detail="Razorpay keys are not configured. Please use Direct UPI QR / Bank Transfer or set RAZORPAY_KEY_ID & RAZORPAY_KEY_SECRET."
+        )
+
+    client = razorpay.Client(auth=(key_id, key_secret))
+    amount_paise = amount_inr * 100
+    try:
+        order = client.order.create({
+            "amount": amount_paise,
+            "currency": "INR",
+            "payment_capture": 1,
+            "notes": {
+                "user_id": str(current_user.id),
+                "plan": plan_key
+            }
+        })
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"Failed to create Razorpay order: {exc}")
+
+    order_id = order["id"]
+    current_user.razorpay_order_id = order_id
+
+    payment_log = models.Payment(
+        user_id=current_user.id,
+        payment_method="razorpay",
+        plan=plan_key,
+        amount=amount_inr,
+        currency="INR",
+        order_id=order_id,
+        payment_id_or_utr=f"order_{order_id}",
+        status="created",
+    )
+    db.add(payment_log)
+    db.commit()
+
+    return {
+        "order_id": order_id,
+        "amount": amount_paise,
+        "amount_inr": amount_inr,
+        "currency": "INR",
+        "key_id": key_id,
+        "plan": plan_key,
+        "user_name": current_user.name,
+        "user_email": current_user.email,
+    }
+
+
+@app.post("/api/payment/verify")
+def verify_razorpay_payment(
+    req: PaymentVerifyRequest,
+    current_user: models.User = Depends(auth.get_current_user_optional),
+    db: Session = Depends(get_db)
+):
+    """Mode A: Verifies Razorpay payment signature and unlocks NOVA PRO immediately."""
+    if current_user.id == 1 and current_user.email == "user@nova.ai":
+        raise HTTPException(status_code=401, detail="Please sign in first before verifying payment.")
+    plan_key, amount_inr, days = normalize_pro_plan(req.plan)
+    key_id = (os.getenv("RAZORPAY_KEY_ID") or "").strip()
+    key_secret = (os.getenv("RAZORPAY_KEY_SECRET") or "").strip()
+
+    if not key_id or not key_secret:
+        raise HTTPException(status_code=400, detail="Razorpay keys are not configured.")
+
+    existing_paid = db.query(models.Payment).filter(
+        models.Payment.payment_id_or_utr == req.razorpay_payment_id,
+        models.Payment.status == "paid"
+    ).first()
+    if existing_paid:
+        raise HTTPException(status_code=400, detail="This payment has already been verified.")
+
+    client = razorpay.Client(auth=(key_id, key_secret))
+    try:
+        client.utility.verify_payment_signature({
+            "razorpay_order_id": req.razorpay_order_id,
+            "razorpay_payment_id": req.razorpay_payment_id,
+            "razorpay_signature": req.razorpay_signature,
+        })
+    except Exception:
+        order_row = db.query(models.Payment).filter(
+            models.Payment.order_id == req.razorpay_order_id
+        ).first()
+        if order_row:
+            order_row.status = "failed"
+            db.commit()
+        raise HTTPException(status_code=400, detail="Razorpay signature verification failed.")
+
+    expiry_dt = activate_user_pro_plan(
+        current_user,
+        plan_key=plan_key,
+        days=days,
+        currency="INR",
+        razorpay_order_id=req.razorpay_order_id,
+        razorpay_payment_id=req.razorpay_payment_id,
+    )
+
+    payment_row = db.query(models.Payment).filter(
+        models.Payment.order_id == req.razorpay_order_id
+    ).first()
+    if payment_row:
+        payment_row.payment_id_or_utr = req.razorpay_payment_id
+        payment_row.status = "paid"
+    else:
+        db.add(models.Payment(
+            user_id=current_user.id,
+            payment_method="razorpay",
+            plan=plan_key,
+            amount=amount_inr,
+            currency="INR",
+            order_id=req.razorpay_order_id,
+            payment_id_or_utr=req.razorpay_payment_id,
+            status="paid",
+        ))
+
+    db.commit()
+    db.refresh(current_user)
+
+    return {
+        "status": "ok",
+        "message": f"🎉 Payment verified! NOVA PRO ({plan_key}) activated.",
+        "is_pro": True,
+        "pro_expiry": expiry_dt.isoformat(),
+        "user": UserResponse.model_validate(current_user),
+    }
+
+
+@app.get("/api/payment/direct-details")
+def get_direct_payment_details(
+    plan: str = Query("monthly"),
+    current_user: models.User = Depends(auth.get_current_user_optional),
+):
+    """Mode B: Returns merchant UPI/Bank details from env and a dynamic upi://pay deep-link URI."""
+    plan_key, amount_inr, _ = normalize_pro_plan(plan)
+    details = get_merchant_payout_details()
+    upi_uri = (
+        f"upi://pay?pa={urllib.parse.quote(details['merchant_upi_id'])}"
+        f"&pn={urllib.parse.quote(details['merchant_name'])}"
+        f"&am={amount_inr}&cu=INR"
+        f"&tn={urllib.parse.quote(f'NOVA PRO {plan_key.title()}')}"
+    )
+    return {
+        **details,
+        "plan": plan_key,
+        "amount": amount_inr,
+        "currency": "INR",
+        "upi_uri": upi_uri,
+        "razorpay_configured": bool((os.getenv("RAZORPAY_KEY_ID") or "").strip() and (os.getenv("RAZORPAY_KEY_SECRET") or "").strip()),
+    }
+
+
+PROOFS_UPLOAD_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static", "uploads", "proofs")
+ALLOWED_PROOF_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".heic", ".heif", ".bmp"}
+MAX_PROOF_BYTES = 15 * 1024 * 1024  # 15 MB
+
+DUMMY_UTR_PATTERNS = {
+    "123456789012",
+    "012345678901",
+    "987654321098",
+    "210987654321",
+    "123456123456",
+    "112233445566",
+    "001122334455",
+}
+
+
+def is_dummy_utr(utr: str) -> bool:
+    """Rejects obvious fake/dummy 12-digit UTR patterns."""
+    if len(set(utr)) == 1:
+        return True
+    if utr in DUMMY_UTR_PATTERNS:
+        return True
+    # Reject repeating 2-digit, 3-digit, or 4-digit cycles (e.g. 121212121212, 123123123123)
+    for period in (2, 3, 4):
+        if utr[:period] * (12 // period) == utr:
+            return True
+    return False
+
+
+def save_payment_proof_file(proof_file: UploadFile) -> str:
+    """Validates and saves uploaded screenshot proof safely, returning its /static/uploads/proofs URL."""
+    orig_name = os.path.basename(proof_file.filename or "proof.png")
+    _, ext = os.path.splitext(orig_name.lower())
+    content_type = (proof_file.content_type or "").lower()
+
+    if ext not in ALLOWED_PROOF_EXTS:
+        if "png" in content_type:
+            ext = ".png"
+        elif "webp" in content_type:
+            ext = ".webp"
+        elif "gif" in content_type:
+            ext = ".gif"
+        elif "heic" in content_type or "heif" in content_type:
+            ext = ".heic"
+        elif "jpeg" in content_type or "jpg" in content_type or content_type.startswith("image/"):
+            ext = ".jpg"
+        else:
+            print(f"[SUBMIT-UTR 400] Invalid file type: name={orig_name}, content_type={content_type}")
+            raise HTTPException(status_code=400, detail="Please upload a valid payment screenshot image (PNG, JPG, WEBP, HEIC).")
+
+    data = proof_file.file.read(MAX_PROOF_BYTES + 1)
+    if not data:
+        raise HTTPException(status_code=400, detail="Uploaded payment screenshot is empty.")
+    if len(data) > MAX_PROOF_BYTES:
+        raise HTTPException(status_code=400, detail="Payment screenshot must be 5 MB or smaller.")
+
+    os.makedirs(PROOFS_UPLOAD_DIR, exist_ok=True)
+    safe_name = f"utr_{uuid.uuid4().hex}{ext}"
+    dest_path = os.path.join(PROOFS_UPLOAD_DIR, safe_name)
+    with open(dest_path, "wb") as f:
+        f.write(data)
+    return f"/static/uploads/proofs/{safe_name}"
+
+
+@app.post("/api/payment/submit-utr")
+def submit_direct_utr(
+    plan: str = Form("monthly"),
+    amount: Optional[int] = Form(None),
+    utr_number: str = Form(...),
+    proof_file: UploadFile = File(...),
+    current_user: models.User = Depends(auth.get_current_user_optional),
+    db: Session = Depends(get_db)
+):
+    """Mode B: Validates 12-digit UTR + screenshot proof and queues for admin approval (never unlocks PRO immediately)."""
+    if current_user.id == 1 and current_user.email == "user@nova.ai":
+        raise HTTPException(status_code=401, detail="Please sign in first before submitting payment details.")
+    plan_key, expected_amount, _ = normalize_pro_plan(plan)
+    utr_clean = re.sub(r"\s+", "", utr_number or "")
+
+    if not re.fullmatch(r"\d{12}", utr_clean):
+        print(f"[SUBMIT-UTR 400] Invalid 12-digit UTR: {utr_clean!r}")
+        raise HTTPException(status_code=400, detail="Please enter a valid 12-digit UTR / Reference number.")
+
+    if is_dummy_utr(utr_clean):
+        print(f"[SUBMIT-UTR 400] Dummy UTR rejected: {utr_clean!r}")
+        raise HTTPException(status_code=400, detail="Invalid or dummy UTR pattern detected. Please enter your real bank/UPI UTR number.")
+
+    if amount is not None and int(amount) != expected_amount:
+        print(f"[SUBMIT-UTR 400] Amount mismatch: got={amount}, expected={expected_amount}")
+        raise HTTPException(status_code=400, detail=f"Amount mismatch. Expected ₹{expected_amount} for {plan_key} plan.")
+
+    existing = db.query(models.Payment).filter(
+        models.Payment.payment_id_or_utr == utr_clean
+    ).first()
+    if existing:
+        print(f"[SUBMIT-UTR 400] Duplicate UTR rejected: {utr_clean!r}")
+        raise HTTPException(status_code=400, detail="This UTR number has already been submitted.")
+
+    proof_url = save_payment_proof_file(proof_file)
+
+    payment_log = models.Payment(
+        user_id=current_user.id,
+        payment_method="direct_upi_bank",
+        plan=plan_key,
+        amount=expected_amount,
+        currency="INR",
+        order_id=None,
+        payment_id_or_utr=utr_clean,
+        proof_url=proof_url,
+        status="pending_verification",
+    )
+    db.add(payment_log)
+    db.commit()
+    db.refresh(payment_log)
+
+    return {
+        "status": "pending_verification",
+        "message": "Payment details submitted! Your payment will be verified within 24 hours, after which your PRO plan will be unlocked automatically.",
+        "payment_id": payment_log.id,
+        "utr_number": utr_clean,
+        "proof_url": proof_url,
+        "is_pro": bool(current_user.is_pro),
+    }
+
+
+# =====================================================================
+# ADMIN PAYMENT VERIFICATION ENDPOINTS (BUILT-IN ADMIN: dhanujdvg@gmail.com)
+# =====================================================================
+
+@app.get("/api/admin/payments")
+def list_all_admin_payments(
+    admin_user: models.User = Depends(auth.get_current_admin_user),
+    db: Session = Depends(get_db)
+):
+    """Lists all UTR payment submissions (pending_verification first, plus approved/declined history)."""
+    rows = db.query(models.Payment).order_by(models.Payment.id.desc()).all()
+    # Sort pending_verification to the top while keeping newest-first order
+    rows.sort(key=lambda p: 0 if p.status == "pending_verification" else 1)
+
+    results = []
+    for p in rows:
+        user = db.query(models.User).filter(models.User.id == p.user_id).first()
+        results.append({
+            "payment_id": p.id,
+            "user_id": p.user_id,
+            "user_email": user.email if user else "unknown",
+            "user_name": user.name if user else "Unknown",
+            "payment_method": p.payment_method,
+            "plan": p.plan,
+            "amount": p.amount,
+            "currency": p.currency,
+            "utr_number": p.payment_id_or_utr,
+            "proof_url": p.proof_url,
+            "status": p.status,
+            "rejection_reason": p.rejection_reason,
+            "created_at": p.created_at.isoformat() if p.created_at else None,
+        })
+    return {"payments": results, "count": len(results)}
+
+
+@app.post("/api/admin/payments/{payment_id}/approve")
+def approve_pending_payment(
+    payment_id: int,
+    admin_user: models.User = Depends(auth.get_current_admin_user),
+    db: Session = Depends(get_db)
+):
+    """Approves a pending UTR payment (status='approved') and unlocks PRO for the user."""
+    payment = db.query(models.Payment).filter(models.Payment.id == payment_id).first()
+    if not payment:
+        raise HTTPException(status_code=404, detail="Payment record not found.")
+    if payment.status in ("approved", "paid"):
+        raise HTTPException(status_code=400, detail="Payment is already approved.")
+
+    user = db.query(models.User).filter(models.User.id == payment.user_id).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="Associated user not found.")
+
+    plan_key, _, days = normalize_pro_plan(payment.plan)
+    expiry_dt = activate_user_pro_plan(user, plan_key=plan_key, days=days, currency=payment.currency or "INR")
+    payment.status = "approved"
+    payment.rejection_reason = None
+    db.commit()
+    db.refresh(user)
+
+    return {
+        "status": "approved",
+        "message": f"Payment #{payment_id} approved. PRO unlocked for {user.email}.",
+        "payment_id": payment.id,
+        "user_id": user.id,
+        "is_pro": True,
+        "pro_expiry": expiry_dt.isoformat(),
+    }
+
+
+@app.post("/api/admin/payments/{payment_id}/decline")
+@app.post("/api/admin/payments/{payment_id}/reject")
+def decline_pending_payment(
+    payment_id: int,
+    req: Optional[AdminPaymentRejectRequest] = None,
+    admin_user: models.User = Depends(auth.get_current_admin_user),
+    db: Session = Depends(get_db)
+):
+    """Declines a pending UTR payment (status='declined') and keeps user.is_pro = False."""
+    payment = db.query(models.Payment).filter(models.Payment.id == payment_id).first()
+    if not payment:
+        raise HTTPException(status_code=404, detail="Payment record not found.")
+    if payment.status in ("approved", "paid"):
+        raise HTTPException(status_code=400, detail="Cannot decline an already approved payment.")
+
+    user = db.query(models.User).filter(models.User.id == payment.user_id).first()
+    if user:
+        user.is_pro = False
+
+    payment.status = "declined"
+    payment.rejection_reason = (req.reason.strip() if req and req.reason else "UTR/proof verification declined")
+    db.commit()
+
+    return {
+        "status": "declined",
+        "message": f"Payment #{payment_id} declined.",
+        "payment_id": payment.id,
+        "reason": payment.rejection_reason,
+    }
 
 
 
@@ -2460,6 +2969,10 @@ if os.path.exists(static_dir):
     @app.get("/")
     def serve_index():
         return FileResponse(os.path.join(static_dir, "index.html"))
+
+    @app.get("/admin")
+    def serve_admin():
+        return FileResponse(os.path.join(static_dir, "admin.html"))
 
     @app.get("/app")
     def serve_app():

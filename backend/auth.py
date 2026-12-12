@@ -75,3 +75,16 @@ def get_current_user_optional(
         db.commit()
         db.refresh(user)
     return user
+
+
+def get_current_admin_user(
+    current_user: models.User = Depends(get_current_user_optional),
+) -> models.User:
+    """Reusable dependency that ensures the caller is the authenticated built-in Admin."""
+    admin_email = (os.getenv("ADMIN_EMAIL") or "dhanujdvg@gmail.com").strip().lower()
+    if not bool(current_user.is_admin) or (current_user.email or "").strip().lower() != admin_email:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Admin access required."
+        )
+    return current_user

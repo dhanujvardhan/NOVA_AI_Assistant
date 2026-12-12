@@ -1,4 +1,4 @@
-const CACHE_NAME = "nova-v6";
+const CACHE_NAME = "nova-v12";
 const ASSETS_TO_CACHE = [
   "/",
   "/static/styles.css",
@@ -50,12 +50,17 @@ self.addEventListener("notificationclick", (event) => {
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
 
-  // If API request, do network first
+  // Network first for APIs and core app shell so updates appear immediately
   if (
+    url.pathname === "/" ||
     url.pathname.startsWith("/tasks") ||
     url.pathname.startsWith("/notes") ||
     url.pathname.startsWith("/ai") ||
-    url.pathname.startsWith("/auth")
+    url.pathname.startsWith("/auth") ||
+    url.pathname.startsWith("/api/") ||
+    url.pathname.startsWith("/subscription") ||
+    url.pathname === "/static/app.js" ||
+    url.pathname === "/static/styles.css"
   ) {
     event.respondWith(
       fetch(event.request).catch(() => {

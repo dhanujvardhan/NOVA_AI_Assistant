@@ -1,5 +1,6 @@
 from pydantic import BaseModel, Field, field_validator
 from typing import Optional, List, Dict, Any, Union
+import datetime
 import json
 
 
@@ -286,9 +287,13 @@ class UserResponse(BaseModel):
     email: str
     phone: Optional[str] = None
     provider: str
+    is_admin: bool = False
     is_pro: bool = False
     trial_ends_at: Optional[str] = None
     pro_expires_at: Optional[str] = None
+    pro_expiry: Optional[datetime.datetime] = None
+    razorpay_order_id: Optional[str] = None
+    razorpay_payment_id: Optional[str] = None
     subscription_plan: str = "trial"
     subscription_currency: str = "USD"
     created_at: Optional[str] = None
@@ -692,6 +697,7 @@ class AppSubscriptionStatusResponse(BaseModel):
     user_id: int
     name: str
     email: str
+    is_admin: bool = False
     is_pro: bool
     subscription_plan: str  # trial, pro_monthly, pro_yearly, free_expired
     subscription_currency: str  # USD or INR
@@ -701,6 +707,8 @@ class AppSubscriptionStatusResponse(BaseModel):
     trial_is_active: bool = False
     pro_expires_at: Optional[str] = None
     can_access_pro: bool = True
+    has_pending_payment: bool = False
+    pending_utr: Optional[str] = None
     free_features: List[str] = ["tasks", "sticky-notes"]
     pro_features: List[str] = [
         "chat", "habits", "notes", "subscriptions", "projects", 
@@ -714,3 +722,24 @@ class AppSubscriptionActivateRequest(BaseModel):
     plan: str = "pro_monthly"  # pro_monthly, pro_yearly
     currency: str = "USD"  # USD or INR
     payment_method: str = "card"  # upi, qr, card, gpay, phonepe, stripe
+
+
+class PaymentCreateOrderRequest(BaseModel):
+    plan: str = "monthly"  # monthly or yearly
+
+
+class PaymentVerifyRequest(BaseModel):
+    razorpay_order_id: str
+    razorpay_payment_id: str
+    razorpay_signature: str
+    plan: str = "monthly"
+
+
+class PaymentSubmitUTRRequest(BaseModel):
+    plan: str = "monthly"
+    amount: Optional[int] = None
+    utr_number: str
+
+
+class AdminPaymentRejectRequest(BaseModel):
+    reason: Optional[str] = None

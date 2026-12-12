@@ -18,7 +18,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="stylesheet" href="/static/styles.css?v=12">
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
 <body>
 
@@ -91,6 +93,12 @@
               <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
               <span data-i18n="nav_subscriptions">Subscriptions Tracker 💳</span>
               <span class="nav-pill-pro" data-i18n="pill_pro">PRO</span>
+            </button>
+
+            <button class="nav-item" data-tab="admin-approvals" id="nav-admin-approvals" style="display: none;">
+              <span class="nav-icon-text">🛡️</span>
+              <span data-i18n="nav_admin_approvals">Admin Approvals</span>
+              <span class="nav-pill-live">ADMIN</span>
             </button>
           </nav>
         </div>
@@ -784,6 +792,20 @@
               <div class="spinner"></div>
               <p data-i18n="loading_subs">Loading subscriptions & bills...</p>
             </div>
+          </div>
+        </section>
+
+        <!-- ================= TAB: ADMIN APPROVALS (ADMIN ONLY) ================= -->
+        <section class="tab-panel" id="tab-admin-approvals">
+          <div class="notes-header">
+            <div>
+              <h3>🛡️ Admin Payment Approvals</h3>
+              <p style="font-size:0.86rem;color:var(--text-secondary);">Review user UTR numbers &amp; screenshots to Approve or Decline PRO access.</p>
+            </div>
+            <button type="button" class="btn-primary-gradient" id="btn-refresh-admin-approvals">🔄 Refresh</button>
+          </div>
+          <div id="admin-approvals-container" class="admin-pending-list" style="margin-top:16px;">
+            <p class="admin-empty-msg">Loading payment submissions...</p>
           </div>
         </section>
 
@@ -2114,40 +2136,27 @@ bubblewrap build</code></pre>
         </div>
       </div>
 
-      <!-- Currency Switcher ($ USD vs ₹ INR) -->
-      <div class="pro-currency-bar">
-        <span class="currency-label" data-i18n="pro_choose_curr">Choose Currency:</span>
-        <div class="currency-toggle-group">
-          <button type="button" class="currency-btn active" id="btn-currency-usd" data-currency="USD">
-            🇺🇸 $ USD ($1/mo)
-          </button>
-          <button type="button" class="currency-btn" id="btn-currency-inr" data-currency="INR">
-            🇮🇳 ₹ INR (₹89/mo)
-          </button>
-        </div>
-      </div>
-
-      <!-- Pricing Plans Grid -->
+      <!-- Pricing Plans Grid (₹199 Monthly / ₹1,499 Yearly) -->
       <div class="pro-pricing-cards">
         <!-- Monthly Plan -->
-        <div class="pricing-card active" id="card-plan-monthly" data-plan="pro_monthly">
+        <div class="pricing-card active" id="card-plan-monthly" data-plan="monthly">
           <div class="plan-header">
             <div class="plan-name" data-i18n="pro_monthly_name">Monthly Plan</div>
             <span class="plan-tag" data-i18n="pro_popular_tag">POPULAR</span>
           </div>
-          <div class="plan-price" id="display-price-monthly">$1.00 <span class="price-period">/ month</span></div>
-          <p class="plan-desc" data-i18n="pro_monthly_desc">Cancel anytime. Perfect to try full premium AI capabilities.</p>
+          <div class="plan-price" id="display-price-monthly">₹199 <span class="price-period">/ month</span></div>
+          <p class="plan-desc" data-i18n="pro_monthly_desc">Full access for 30 days. All AI tools, Voice & Smart Notes unlocked.</p>
           <div class="plan-radio-dot selected"></div>
         </div>
 
         <!-- Yearly Plan -->
-        <div class="pricing-card" id="card-plan-yearly" data-plan="pro_yearly">
+        <div class="pricing-card" id="card-plan-yearly" data-plan="yearly">
           <div class="plan-header">
             <div class="plan-name" data-i18n="pro_yearly_name">Yearly Plan</div>
-            <span class="plan-tag savings" data-i18n="pro_save_tag">SAVE 17%</span>
+            <span class="plan-tag savings" data-i18n="pro_save_tag">SAVE 37%</span>
           </div>
-          <div class="plan-price" id="display-price-yearly">$10.00 <span class="price-period">/ year</span></div>
-          <p class="plan-desc" data-i18n="pro_yearly_desc">Best value! Full access for 12 months with priority AI features.</p>
+          <div class="plan-price" id="display-price-yearly">₹1,499 <span class="price-period">/ year</span></div>
+          <p class="plan-desc" data-i18n="pro_yearly_desc">Best value! Full access for 365 days with priority AI features.</p>
           <div class="plan-radio-dot"></div>
         </div>
       </div>
@@ -2209,34 +2218,131 @@ bubblewrap build</code></pre>
         </div>
       </div>
 
-      <!-- Payment Method Selection -->
+      <!-- Unified Dual-Mode Payment Checkout -->
       <div class="payment-method-box">
-        <label class="payment-label" data-i18n="pro_pay_method">Select Payment Method:</label>
-        <div class="payment-options-grid">
-          <label class="pay-option active">
-            <input type="radio" name="pay_method" value="upi" checked>
-            <span class="pay-name" data-i18n="pay_upi">🇮🇳 UPI / QR Code (GPay, PhonePe, Paytm, BHIM)</span>
-          </label>
-          <label class="pay-option">
-            <input type="radio" name="pay_method" value="card">
-            <span class="pay-name" data-i18n="pay_card">💳 Credit / Debit Card (RuPay, Visa, Master)</span>
-          </label>
-          <label class="pay-option">
-            <input type="radio" name="pay_method" value="netbanking">
-            <span class="pay-name" data-i18n="pay_netbanking">🏦 Net Banking & Wallets</span>
-          </label>
-          <label class="pay-option">
-            <input type="radio" name="pay_method" value="stripe">
-            <span class="pay-name" data-i18n="pay_intl">🌍 International Card / PayPal ($ USD)</span>
-          </label>
+        <label class="payment-label" data-i18n="pro_pay_method">Choose Payment Method:</label>
+        <div class="checkout-tabs" role="tablist">
+          <button type="button" class="checkout-tab-btn active" data-pay-tab="razorpay" id="tab-pay-razorpay" data-i18n="pay_tab_razorpay">
+            ⚡ Instant Online Pay
+          </button>
+          <button type="button" class="checkout-tab-btn" data-pay-tab="upi" id="tab-pay-upi" data-i18n="pay_tab_upi">
+            📱 Direct UPI QR &amp; GPay
+          </button>
+          <button type="button" class="checkout-tab-btn" data-pay-tab="bank" id="tab-pay-bank" data-i18n="pay_tab_bank">
+            🏦 Bank Transfer (IMPS/NEFT)
+          </button>
         </div>
-      </div>
 
-      <!-- Action Button -->
-      <div class="pro-modal-actions">
-        <button type="button" class="btn-activate-pro" id="btn-submit-activate-pro">
-          <span data-i18n="pro_activate_btn_prefix">⚡ Activate NOVA Pro Now</span> (<span id="btn-activate-price-text">$1.00 / mo</span>)
-        </button>
+        <!-- Tab 1: Automated Razorpay Checkout -->
+        <div class="checkout-panel active" id="pay-panel-razorpay">
+          <p class="checkout-panel-desc" data-i18n="pay_razorpay_desc">
+            Pay instantly via UPI QR/ID, Debit Card, Credit Card, or Net Banking powered by Razorpay.
+          </p>
+          <div class="checkout-badges-row">
+            <span class="checkout-badge">🇮🇳 UPI / GPay / PhonePe</span>
+            <span class="checkout-badge">💳 Debit / Credit Cards</span>
+            <span class="checkout-badge">🏦 Net Banking</span>
+          </div>
+          <button type="button" class="btn-activate-pro" id="btn-pay-razorpay">
+            <span data-i18n="pay_razorpay_btn">⚡ Pay Securely with Razorpay</span> (<span id="btn-activate-price-text">₹199</span>)
+          </button>
+        </div>
+
+        <!-- Tab 2: Direct UPI QR & GPay Number -->
+        <div class="checkout-panel" id="pay-panel-upi" style="display: none;">
+          <div class="upi-checkout-grid">
+            <div class="upi-qr-box">
+              <div id="direct-upi-qr"></div>
+              <span class="upi-qr-caption" data-i18n="pay_scan_qr">Scan with any UPI App</span>
+            </div>
+            <div class="payout-details-col">
+              <div class="payout-detail-row">
+                <span class="payout-lbl" data-i18n="pay_merchant_name">Account Name</span>
+                <div class="payout-val-wrap">
+                  <strong id="val-merchant-name">—</strong>
+                </div>
+              </div>
+              <div class="payout-detail-row">
+                <span class="payout-lbl" data-i18n="pay_upi_id_lbl">UPI ID</span>
+                <div class="payout-val-wrap">
+                  <strong id="val-merchant-upi-id">—</strong>
+                  <button type="button" class="btn-copy-mini" data-copy-el="val-merchant-upi-id" data-i18n="btn_copy">Copy</button>
+                </div>
+              </div>
+              <div class="payout-detail-row">
+                <span class="payout-lbl" data-i18n="pay_upi_num_lbl">GPay / PhonePe / Paytm</span>
+                <div class="payout-val-wrap">
+                  <strong id="val-merchant-upi-num">—</strong>
+                  <button type="button" class="btn-copy-mini" data-copy-el="val-merchant-upi-num" data-i18n="btn_copy">Copy</button>
+                </div>
+              </div>
+              <a href="#" id="btn-upi-deeplink" class="btn-upi-app-link" data-i18n="pay_via_upi_app">
+                📲 Pay via UPI App (Mobile)
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Direct Bank Transfer (IMPS/NEFT) -->
+        <div class="checkout-panel" id="pay-panel-bank" style="display: none;">
+          <div class="payout-details-col">
+            <div class="payout-detail-row">
+              <span class="payout-lbl" data-i18n="pay_acc_holder">Account Holder Name</span>
+              <div class="payout-val-wrap">
+                <strong id="val-bank-holder">—</strong>
+                <button type="button" class="btn-copy-mini" data-copy-el="val-bank-holder" data-i18n="btn_copy">Copy</button>
+              </div>
+            </div>
+            <div class="payout-detail-row">
+              <span class="payout-lbl" data-i18n="pay_bank_name">Bank Name</span>
+              <div class="payout-val-wrap">
+                <strong id="val-bank-name">—</strong>
+                <button type="button" class="btn-copy-mini" data-copy-el="val-bank-name" data-i18n="btn_copy">Copy</button>
+              </div>
+            </div>
+            <div class="payout-detail-row">
+              <span class="payout-lbl" data-i18n="pay_acc_num">Account Number</span>
+              <div class="payout-val-wrap">
+                <strong id="val-bank-account">—</strong>
+                <button type="button" class="btn-copy-mini" data-copy-el="val-bank-account" data-i18n="btn_copy">Copy</button>
+              </div>
+            </div>
+            <div class="payout-detail-row">
+              <span class="payout-lbl" data-i18n="pay_ifsc">IFSC Code</span>
+              <div class="payout-val-wrap">
+                <strong id="val-bank-ifsc">—</strong>
+                <button type="button" class="btn-copy-mini" data-copy-el="val-bank-ifsc" data-i18n="btn_copy">Copy</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Shared 12-Digit UTR + Screenshot Proof Verification Box (for Direct UPI & Bank Transfer) -->
+        <div class="utr-verify-box" id="direct-utr-box" style="display: none;">
+          <label for="direct-utr-input" class="utr-label" data-i18n="pay_utr_label">
+            After paying ₹<span id="utr-expected-amount">199</span>, enter 12-digit UTR / Reference Number:
+          </label>
+          <div class="utr-input-row">
+            <input type="text" id="direct-utr-input" maxlength="12" inputmode="numeric" placeholder="e.g. 412345678901" />
+          </div>
+          <div class="proof-upload-row">
+            <label for="direct-proof-file" class="proof-upload-label" data-i18n="pay_proof_label">
+              📸 Upload Payment Screenshot (Required):
+            </label>
+            <input type="file" id="direct-proof-file" accept="image/*" />
+            <span class="proof-filename" id="direct-proof-filename"></span>
+          </div>
+          <button type="button" class="btn-activate-pro btn-utr-submit" id="btn-submit-utr" data-i18n="pay_utr_verify_btn">
+            📤 Submit UTR &amp; Screenshot for Verification
+          </button>
+          <div id="utr-inline-status" style="margin-top:8px; font-size:0.84rem; font-weight:600;"></div>
+        </div>
+
+        <!-- Pending Verification Status Banner -->
+        <div class="utr-pending-banner" id="utr-pending-banner" style="display: none;">
+          ⏳ <span data-i18n="pay_pending_banner">Verification Pending — Your PRO access will be verified within 24 hours.</span>
+        </div>
+
         <div class="pro-guarantee-text" data-i18n="pro_guarantee">🔒 Secure 256-Bit Encrypted Payment • Instant Pro Access</div>
       </div>
 
@@ -2250,10 +2356,27 @@ bubblewrap build</code></pre>
     </div>
   </div>
 
+  <!-- Hidden / Protected Admin Payment Verification Modal (open via /#admin) -->
+  <div class="modal-backdrop" id="admin-payments-modal" style="display: none;">
+    <div class="modal-card admin-modal-card">
+      <div class="modal-header">
+        <h3>🛡️ Admin Payment Verification</h3>
+        <button class="btn-close" id="btn-close-admin-modal">&times;</button>
+      </div>
+      <div class="admin-key-bar">
+        <input type="password" id="admin-secret-input" placeholder="Enter ADMIN_SECRET_KEY" autocomplete="off" />
+        <button type="button" class="btn-primary-gradient" id="btn-admin-load-pending">Load Pending</button>
+      </div>
+      <div id="admin-pending-list" class="admin-pending-list">
+        <p class="admin-empty-msg">Enter Admin Secret Key to view pending UTR submissions.</p>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification Container -->
   <div class="toast-container" id="toast-container"></div>
 
-  <script src="/static/app.js"></script>
+  <script src="/static/app.js?v=12"></script>
 </body>
 </html>
 

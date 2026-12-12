@@ -16,6 +16,7 @@ backend/.env
 *.sqlite
 *.sqlite3
 *.log
+backend/static/uploads/
 
 # OS & Editor
 .DS_Store

@@ -23,11 +23,12 @@ let voiceFeedbackEnabled = false;
 let deferredInstallPrompt = null;
 let parsedCandidateTask = null;
 
-// App Subscription & 3-Day Trial State ($1 USD / ₹89 INR)
+// App Subscription & 3-Day Trial State (₹199 Monthly / ₹1,499 Yearly)
 let appSubscriptionStatus = null;
-let selectedProCurrency = 'USD';
-let selectedProPlan = 'pro_monthly';
-let selectedProPaymentMethod = 'upi';
+let selectedProCurrency = 'INR';
+let selectedProPlan = 'monthly';
+let selectedProPaymentMethod = 'razorpay';
+let cachedDirectDetails = null;
 
 // Audio Recorder State
 let audioMediaRecorder = null;
@@ -271,6 +272,7 @@ const I18N_STRINGS = {
     nav_habits: 'Habit Streaks 🔥',
     nav_notes: 'Smart Notes',
     nav_subscriptions: 'Subscriptions Tracker 💳',
+    nav_admin_approvals: 'Admin Approvals',
     nav_analytics: 'Analytics & Backup',
     nav_playstore: 'Play Store Ready',
 
@@ -803,7 +805,26 @@ const I18N_STRINGS = {
     comp_unlim: '✓ Unlimited',
     comp_unlim_247: '✓ Unlimited 24/7',
     comp_trial_only: '3-Day Trial Only',
-    pro_pay_method: 'Select Payment Method:',
+    pro_pay_method: 'Choose Payment Method:',
+    pay_tab_razorpay: '⚡ Instant Online Pay',
+    pay_tab_upi: '📱 Direct UPI QR & GPay',
+    pay_tab_bank: '🏦 Bank Transfer (IMPS/NEFT)',
+    pay_razorpay_desc: 'Pay instantly via UPI QR/ID, Debit Card, Credit Card, or Net Banking powered by Razorpay.',
+    pay_razorpay_btn: '⚡ Pay Securely with Razorpay',
+    pay_scan_qr: 'Scan with any UPI App',
+    pay_merchant_name: 'Account Name',
+    pay_upi_id_lbl: 'UPI ID',
+    pay_upi_num_lbl: 'GPay / PhonePe / Paytm',
+    btn_copy: 'Copy',
+    pay_via_upi_app: '📲 Pay via UPI App (Mobile)',
+    pay_acc_holder: 'Account Holder Name',
+    pay_bank_name: 'Bank Name',
+    pay_acc_num: 'Account Number',
+    pay_ifsc: 'IFSC Code',
+    pay_utr_label: 'After paying, enter your 12-digit UTR / Reference Number:',
+    pay_proof_label: '📸 Upload Payment Screenshot (Required):',
+    pay_utr_verify_btn: '📤 Submit UTR & Screenshot for Verification',
+    pay_pending_banner: 'Verification Pending — Your PRO access will be verified within 24 hours.',
     pay_upi: '🇮🇳 UPI / QR Code (GPay, PhonePe, Paytm, BHIM)',
     pay_card: '💳 Credit / Debit Card (RuPay, Visa, Master)',
     pay_netbanking: '🏦 Net Banking & Wallets',
@@ -907,6 +928,7 @@ const I18N_STRINGS = {
     nav_habits: 'आदतें और स्ट्रीक्स 🔥',
     nav_notes: 'स्मार्ट नोट्स',
     nav_subscriptions: 'सब्सक्रिप्शन ट्रैकर 💳',
+    nav_admin_approvals: 'एडमिन स्वीकृति',
     nav_analytics: 'एनालिटिक्स और बैकअप',
     nav_playstore: 'प्ले स्टोर रेडी',
 
@@ -1440,6 +1462,25 @@ const I18N_STRINGS = {
     comp_unlim_247: '✓ असीमित 24/7',
     comp_trial_only: 'केवल 3-दिन ट्रायल',
     pro_pay_method: 'भुगतान का तरीका चुनें:',
+    pay_tab_razorpay: '⚡ तुरंत ऑनलाइन पेमेंट',
+    pay_tab_upi: '📱 डायरेक्ट UPI QR और GPay',
+    pay_tab_bank: '🏦 बैंक ट्रांसफर (IMPS/NEFT)',
+    pay_razorpay_desc: 'Razorpay के ज़रिए UPI QR/ID, डेबिट कार्ड, क्रेडिट कार्ड या नेट बैंकिंग से तुरंत भुगतान करें।',
+    pay_razorpay_btn: '⚡ Razorpay से सुरक्षित भुगतान करें',
+    pay_scan_qr: 'किसी भी UPI ऐप से स्कैन करें',
+    pay_merchant_name: 'खाताधारक का नाम',
+    pay_upi_id_lbl: 'UPI आईडी',
+    pay_upi_num_lbl: 'GPay / PhonePe / Paytm नंबर',
+    btn_copy: 'कॉपी करें',
+    pay_via_upi_app: '📲 UPI ऐप से भुगतान करें (मोबाइल)',
+    pay_acc_holder: 'खाताधारक का नाम',
+    pay_bank_name: 'बैंक का नाम',
+    pay_acc_num: 'खाता संख्या',
+    pay_ifsc: 'IFSC कोड',
+    pay_utr_label: 'भुगतान के बाद 12-अंकों का UTR / रेफरेंस नंबर दर्ज करें:',
+    pay_proof_label: '📸 पेमेंट स्क्रीनशॉट अपलोड करें (जरूरी):',
+    pay_utr_verify_btn: '📤 वेरिफिकेशन के लिए UTR और स्क्रीनशॉट सबमिट करें',
+    pay_pending_banner: 'वेरिफिकेशन लंबित — आपका PRO एक्सेस 24 घंटे के भीतर वेरिफाई कर दिया जाएगा।',
     pay_upi: '🇮🇳 UPI / QR कोड (GPay, PhonePe, Paytm, BHIM)',
     pay_card: '💳 क्रेडिट / डेबिट कार्ड (RuPay, Visa, Master)',
     pay_netbanking: '🏦 नेट बैंकिंग और वॉलेट्स',
@@ -7242,28 +7283,107 @@ function updateSubscriptionUI() {
     if (trialPill) trialPill.textContent = tr('pro_free_plan_badge', 'FREE PLAN');
   }
 
+  // Show Verification Pending (24 hours) badge if user submitted a UTR waiting for admin approval
+  const pendingBanner = document.getElementById('utr-pending-banner');
+  if (!appSubscriptionStatus.is_pro && appSubscriptionStatus.has_pending_payment) {
+    if (headerLabel) {
+      headerLabel.textContent = currentLang === 'hi' ? '⏳ वेरिफिकेशन लंबित (24 घंटे)' : '⏳ Verification Pending (24h)';
+    }
+    if (sidebarBadge) {
+      sidebarBadge.textContent = currentLang === 'hi' ? '⏳ वेरिफिकेशन लंबित (24 घंटे)' : '⏳ Verification Pending — 24h';
+      sidebarBadge.style.background = 'rgba(255, 184, 0, 0.2)';
+      sidebarBadge.style.color = '#fbbf24';
+    }
+    if (pendingBanner) pendingBanner.style.display = 'block';
+  } else if (pendingBanner) {
+    pendingBanner.style.display = 'none';
+  }
+
+  // Show Admin Approvals tab ONLY for built-in Admin (dhanujdvg@gmail.com)
+  const adminNavBtn = document.getElementById('nav-admin-approvals');
+  if (adminNavBtn) {
+    const isAdmin = Boolean((currentUser && currentUser.is_admin) || appSubscriptionStatus.is_admin);
+    adminNavBtn.style.display = isAdmin ? 'flex' : 'none';
+  }
+
   // Update Prices display
   updatePricingDisplay();
 }
 
 function updatePricingDisplay() {
-  const isINR = selectedProCurrency === 'INR';
   const monthlyPriceEl = document.getElementById('display-price-monthly');
   const yearlyPriceEl = document.getElementById('display-price-yearly');
   const btnPriceText = document.getElementById('btn-activate-price-text');
+  const utrAmountEl = document.getElementById('utr-expected-amount');
   const moLabel = currentLang === 'hi' ? 'माह' : 'month';
   const yrLabel = currentLang === 'hi' ? 'वर्ष' : 'year';
-  const moShort = currentLang === 'hi' ? 'माह' : 'mo';
-  const yrShort = currentLang === 'hi' ? 'वर्ष' : 'yr';
+  const isYearly = selectedProPlan === 'yearly' || selectedProPlan === 'pro_yearly';
+  const activeAmount = isYearly ? 1499 : 199;
 
-  if (isINR) {
-    if (monthlyPriceEl) monthlyPriceEl.innerHTML = `₹89.00 <span class="price-period">/ ${moLabel}</span>`;
-    if (yearlyPriceEl) yearlyPriceEl.innerHTML = `₹899.00 <span class="price-period">/ ${yrLabel}</span>`;
-    if (btnPriceText) btnPriceText.textContent = selectedProPlan === 'pro_yearly' ? `₹899.00 / ${yrShort}` : `₹89.00 / ${moShort}`;
-  } else {
-    if (monthlyPriceEl) monthlyPriceEl.innerHTML = `$1.00 <span class="price-period">/ ${moLabel}</span>`;
-    if (yearlyPriceEl) yearlyPriceEl.innerHTML = `$10.00 <span class="price-period">/ ${yrLabel}</span>`;
-    if (btnPriceText) btnPriceText.textContent = selectedProPlan === 'pro_yearly' ? `$10.00 / ${yrShort}` : `$1.00 / ${moShort}`;
+  if (monthlyPriceEl) monthlyPriceEl.innerHTML = `₹199 <span class="price-period">/ ${moLabel}</span>`;
+  if (yearlyPriceEl) yearlyPriceEl.innerHTML = `₹1,499 <span class="price-period">/ ${yrLabel}</span>`;
+  if (btnPriceText) btnPriceText.textContent = isYearly ? '₹1,499' : '₹199';
+  if (utrAmountEl) utrAmountEl.textContent = String(activeAmount);
+}
+
+function renderDirectUpiQr(upiUri) {
+  const qrContainer = document.getElementById('direct-upi-qr');
+  if (!qrContainer || !upiUri) return;
+  qrContainer.innerHTML = '';
+
+  if (typeof window.QRCode === 'function') {
+    try {
+      new window.QRCode(qrContainer, {
+        text: upiUri,
+        width: 145,
+        height: 145,
+        colorDark: '#000000',
+        colorLight: '#ffffff',
+        correctLevel: window.QRCode.CorrectLevel.M
+      });
+      return;
+    } catch (err) {
+      console.warn('QRCode lib fallback:', err);
+    }
+  }
+
+  const img = document.createElement('img');
+  img.alt = 'UPI QR Code';
+  img.src = `https://api.qrserver.com/v1/create-qr-code/?size=145x145&data=${encodeURIComponent(upiUri)}`;
+  qrContainer.appendChild(img);
+}
+
+async function loadDirectPaymentDetails() {
+  const planKey = (selectedProPlan === 'yearly' || selectedProPlan === 'pro_yearly') ? 'yearly' : 'monthly';
+  try {
+    const res = await fetch(`${API_BASE}/api/payment/direct-details?plan=${encodeURIComponent(planKey)}`, {
+      headers: getAuthHeaders()
+    });
+    if (!res.ok) return;
+    const data = await res.json();
+    cachedDirectDetails = data;
+
+    const setEl = (id, val) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = val || '—';
+    };
+
+    setEl('val-merchant-name', data.merchant_name);
+    setEl('val-merchant-upi-id', data.merchant_upi_id);
+    setEl('val-merchant-upi-num', data.merchant_upi_number);
+    setEl('val-bank-holder', data.merchant_name);
+    setEl('val-bank-name', data.merchant_bank_name);
+    setEl('val-bank-account', data.merchant_account_number);
+    setEl('val-bank-ifsc', data.merchant_ifsc);
+    setEl('utr-expected-amount', String(data.amount));
+
+    const deepLink = document.getElementById('btn-upi-deeplink');
+    if (deepLink && data.upi_uri) {
+      deepLink.href = data.upi_uri;
+    }
+    renderDirectUpiQr(data.upi_uri);
+  } catch (err) {
+    console.error('Failed to load direct payment details:', err);
   }
 }
 
@@ -7273,6 +7393,7 @@ function openProUpgradeModal() {
     modal.style.display = 'flex';
     modal.classList.add('active');
     updatePricingDisplay();
+    loadDirectPaymentDetails();
   }
 }
 
@@ -7299,35 +7420,13 @@ function initAppSubscription() {
     });
   }
 
-  // Currency switch buttons ($ USD vs ₹ INR)
-  const usdBtn = document.getElementById('btn-currency-usd');
-  const inrBtn = document.getElementById('btn-currency-inr');
-
-  if (usdBtn) {
-    usdBtn.addEventListener('click', () => {
-      selectedProCurrency = 'USD';
-      usdBtn.classList.add('active');
-      if (inrBtn) inrBtn.classList.remove('active');
-      updatePricingDisplay();
-    });
-  }
-
-  if (inrBtn) {
-    inrBtn.addEventListener('click', () => {
-      selectedProCurrency = 'INR';
-      inrBtn.classList.add('active');
-      if (usdBtn) usdBtn.classList.remove('active');
-      updatePricingDisplay();
-    });
-  }
-
-  // Plan select cards (Monthly vs Yearly)
+  // Plan select cards (Monthly ₹199 vs Yearly ₹1,499)
   const monthlyCard = document.getElementById('card-plan-monthly');
   const yearlyCard = document.getElementById('card-plan-yearly');
 
   if (monthlyCard) {
     monthlyCard.addEventListener('click', () => {
-      selectedProPlan = 'pro_monthly';
+      selectedProPlan = 'monthly';
       monthlyCard.classList.add('active');
       monthlyCard.querySelector('.plan-radio-dot')?.classList.add('selected');
       if (yearlyCard) {
@@ -7335,12 +7434,13 @@ function initAppSubscription() {
         yearlyCard.querySelector('.plan-radio-dot')?.classList.remove('selected');
       }
       updatePricingDisplay();
+      loadDirectPaymentDetails();
     });
   }
 
   if (yearlyCard) {
     yearlyCard.addEventListener('click', () => {
-      selectedProPlan = 'pro_yearly';
+      selectedProPlan = 'yearly';
       yearlyCard.classList.add('active');
       yearlyCard.querySelector('.plan-radio-dot')?.classList.add('selected');
       if (monthlyCard) {
@@ -7348,55 +7448,223 @@ function initAppSubscription() {
         monthlyCard.querySelector('.plan-radio-dot')?.classList.remove('selected');
       }
       updatePricingDisplay();
+      loadDirectPaymentDetails();
     });
   }
 
-  // Payment method options
-  const payOptions = document.querySelectorAll('.pay-option');
-  payOptions.forEach(opt => {
-    opt.addEventListener('click', () => {
-      payOptions.forEach(p => p.classList.remove('active'));
-      opt.classList.add('active');
-      const radio = opt.querySelector('input[type="radio"]');
-      if (radio) {
-        radio.checked = true;
-        selectedProPaymentMethod = radio.value;
+  // 3-Tab Checkout Switcher (Razorpay | Direct UPI QR | Bank Transfer)
+  const checkoutTabBtns = document.querySelectorAll('.checkout-tab-btn');
+  const utrBox = document.getElementById('direct-utr-box');
+  checkoutTabBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const targetTab = btn.dataset.payTab || 'razorpay';
+      selectedProPaymentMethod = targetTab;
+      checkoutTabBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      ['razorpay', 'upi', 'bank'].forEach(panelName => {
+        const panel = document.getElementById(`pay-panel-${panelName}`);
+        if (panel) panel.style.display = panelName === targetTab ? 'block' : 'none';
+      });
+
+      if (utrBox) {
+        utrBox.style.display = (targetTab === 'upi' || targetTab === 'bank') ? 'block' : 'none';
       }
     });
   });
 
-  // Activate Button
-  const submitBtn = document.getElementById('btn-submit-activate-pro');
-  if (submitBtn) {
-    submitBtn.addEventListener('click', async () => {
-      submitBtn.disabled = true;
-      submitBtn.innerHTML = `⚡ Activating NOVA Pro...`;
+  // One-click Copy buttons for UPI ID, UPI Number, Bank Account & IFSC
+  document.querySelectorAll('.btn-copy-mini').forEach(copyBtn => {
+    copyBtn.addEventListener('click', async () => {
+      const targetId = copyBtn.dataset.copyEl;
+      const el = targetId ? document.getElementById(targetId) : null;
+      const text = el ? el.textContent.trim() : '';
+      if (!text || text === '—') return;
       try {
-        const res = await fetch(`${API_BASE}/subscription/activate`, {
+        await navigator.clipboard.writeText(text);
+        showToast(currentLang === 'hi' ? `कॉपी हो गया: ${text}` : `Copied: ${text}`);
+      } catch {
+        showToast(text);
+      }
+    });
+  });
+
+  // Mode A: Razorpay Automated Checkout
+  const razorpayBtn = document.getElementById('btn-pay-razorpay');
+  if (razorpayBtn) {
+    razorpayBtn.addEventListener('click', async () => {
+      const planKey = (selectedProPlan === 'yearly' || selectedProPlan === 'pro_yearly') ? 'yearly' : 'monthly';
+      razorpayBtn.disabled = true;
+      const origHtml = razorpayBtn.innerHTML;
+      razorpayBtn.textContent = currentLang === 'hi' ? '⏳ ऑर्डर बन रहा है...' : '⏳ Creating Razorpay order...';
+
+      try {
+        const res = await fetch(`${API_BASE}/api/payment/create-order`, {
           method: 'POST',
           headers: getAuthHeaders(),
-          body: JSON.stringify({
-            plan: selectedProPlan,
-            currency: selectedProCurrency,
-            payment_method: selectedProPaymentMethod
-          })
+          body: JSON.stringify({ plan: planKey })
         });
-        const data = await res.json();
-        if (res.ok) {
-          showToast(data.message || '🎉 NOVA Pro Activated Successfully!');
-          closeProUpgradeModal();
-          await loadAppSubscriptionStatus();
-        } else {
-          showToast(data.detail || 'Could not activate Pro subscription', 'error');
+        const orderData = await res.json();
+        if (!res.ok) {
+          showToast(orderData.detail || 'Razorpay unavailable — try Direct UPI QR / Bank Transfer', 'error');
+          return;
         }
+        if (typeof window.Razorpay !== 'function') {
+          showToast('Razorpay SDK failed to load. Please use Direct UPI QR tab.', 'error');
+          return;
+        }
+
+        const rzp = new window.Razorpay({
+          key: orderData.key_id,
+          amount: orderData.amount,
+          currency: orderData.currency || 'INR',
+          name: 'NOVA AI Assistant',
+          description: `NOVA PRO (${planKey === 'yearly' ? 'Yearly ₹1,499' : 'Monthly ₹199'})`,
+          order_id: orderData.order_id,
+          prefill: {
+            name: orderData.user_name || '',
+            email: orderData.user_email || ''
+          },
+          config: {
+            display: {
+              blocks: {
+                upi: { name: 'Pay via UPI', instruments: [{ method: 'upi' }] },
+                card: { name: 'Cards & Netbanking', instruments: [{ method: 'card' }, { method: 'netbanking' }] }
+              },
+              sequence: ['block.upi', 'block.card'],
+              preferences: { show_default_blocks: true }
+            }
+          },
+          theme: { color: '#00f0ff' },
+          handler: async function (response) {
+            try {
+              const vRes = await fetch(`${API_BASE}/api/payment/verify`, {
+                method: 'POST',
+                headers: getAuthHeaders(),
+                body: JSON.stringify({
+                  razorpay_order_id: response.razorpay_order_id,
+                  razorpay_payment_id: response.razorpay_payment_id,
+                  razorpay_signature: response.razorpay_signature,
+                  plan: planKey
+                })
+              });
+              const vData = await vRes.json();
+              if (vRes.ok) {
+                if (vData.user) {
+                  currentUser = vData.user;
+                  localStorage.setItem('nova_user', JSON.stringify(vData.user));
+                }
+                showToast(vData.message || '🎉 NOVA PRO Unlocked!');
+                closeProUpgradeModal();
+                await loadAppSubscriptionStatus();
+              } else {
+                showToast(vData.detail || 'Payment verification failed', 'error');
+              }
+            } catch {
+              showToast('Error verifying Razorpay payment', 'error');
+            }
+          }
+        });
+        rzp.on('payment.failed', (resp) => {
+          showToast(resp?.error?.description || 'Payment failed', 'error');
+        });
+        rzp.open();
       } catch (err) {
-        showToast('Payment processing error', 'error');
+        showToast('Could not start Razorpay checkout', 'error');
       } finally {
-        submitBtn.disabled = false;
+        razorpayBtn.disabled = false;
+        razorpayBtn.innerHTML = origHtml;
         updatePricingDisplay();
       }
     });
   }
+
+  // Proof screenshot filename preview
+  const proofInput = document.getElementById('direct-proof-file');
+  const proofFilenameEl = document.getElementById('direct-proof-filename');
+  if (proofInput && proofFilenameEl) {
+    proofInput.addEventListener('change', () => {
+      const f = proofInput.files && proofInput.files[0];
+      proofFilenameEl.textContent = f ? `📎 ${f.name}` : '';
+    });
+  }
+
+  // Mode B: Direct UPI QR / Bank Transfer 12-Digit UTR + Screenshot Proof Submission (Admin Approval)
+  const utrBtn = document.getElementById('btn-submit-utr');
+  if (utrBtn) {
+    utrBtn.addEventListener('click', async () => {
+      const utrInput = document.getElementById('direct-utr-input');
+      const proofFile = proofInput?.files?.[0];
+      const utrVal = (utrInput?.value || '').replace(/\s+/g, '');
+      if (!/^\d{12}$/.test(utrVal)) {
+        showToast(
+          currentLang === 'hi'
+            ? 'कृपया सही 12-अंकों का UTR / रेफरेंस नंबर दर्ज करें'
+            : 'Please enter a valid 12-digit UTR / Reference number',
+          'error'
+        );
+        return;
+      }
+      if (!proofFile) {
+        showToast(
+          currentLang === 'hi'
+            ? 'कृपया पेमेंट का स्क्रीनशॉट अपलोड करें'
+            : 'Please upload your payment screenshot',
+          'error'
+        );
+        return;
+      }
+
+      const planKey = (selectedProPlan === 'yearly' || selectedProPlan === 'pro_yearly') ? 'yearly' : 'monthly';
+      const expectedAmt = planKey === 'yearly' ? 1499 : 199;
+      utrBtn.disabled = true;
+      const origText = utrBtn.textContent;
+      utrBtn.textContent = currentLang === 'hi' ? '⏳ सबमिट हो रहा है...' : '⏳ Submitting proof...';
+
+      try {
+        const formData = new FormData();
+        formData.append('plan', planKey);
+        formData.append('amount', String(expectedAmt));
+        formData.append('utr_number', utrVal);
+        formData.append('proof_file', proofFile);
+
+        const authHeaders = {};
+        if (authToken) authHeaders['Authorization'] = `Bearer ${authToken}`;
+
+        const res = await fetch(`${API_BASE}/api/payment/submit-utr`, {
+          method: 'POST',
+          headers: authHeaders,
+          body: formData
+        });
+        const data = await res.json();
+        const inlineStatus = document.getElementById('utr-inline-status');
+        if (res.ok) {
+          if (utrInput) utrInput.value = '';
+          if (proofInput) proofInput.value = '';
+          if (proofFilenameEl) proofFilenameEl.textContent = '';
+          if (inlineStatus) {
+            inlineStatus.style.color = '#34d399';
+            inlineStatus.textContent = data.message || 'Payment submitted! Verification Pending (15–30 mins).';
+          }
+          showToast(data.message || 'Payment submitted! Verification Pending (15–30 mins).');
+          await loadAppSubscriptionStatus();
+        } else {
+          if (inlineStatus) {
+            inlineStatus.style.color = '#f87171';
+            inlineStatus.textContent = `❌ ${data.detail || 'Could not submit UTR proof'}`;
+          }
+          showToast(data.detail || 'Could not submit UTR proof', 'error');
+        }
+      } catch {
+        showToast('Network error while submitting payment proof', 'error');
+      } finally {
+        utrBtn.disabled = false;
+        utrBtn.textContent = origText;
+      }
+    });
+  }
+
+  initAdminVerificationPanel();
 
   // Reset Trial Button (Testing helper)
   const resetBtn = document.getElementById('btn-reset-trial-test');
@@ -7419,6 +7687,194 @@ function initAppSubscription() {
       }
     });
   }
+}
+
+function initAdminVerificationPanel() {
+  const adminNavBtn = document.getElementById('nav-admin-approvals');
+  const refreshBtn = document.getElementById('btn-refresh-admin-approvals');
+  const tabContainer = document.getElementById('admin-approvals-container');
+
+  async function loadAdminApprovalsTab() {
+    if (!tabContainer) return;
+    tabContainer.innerHTML = '<p class="admin-empty-msg">Loading payment submissions...</p>';
+    try {
+      const res = await fetch(`${API_BASE}/api/admin/payments`, { headers: getAuthHeaders() });
+      const data = await res.json();
+      if (!res.ok) {
+        tabContainer.innerHTML = `<p class="admin-empty-msg">${escapeHtml(data.detail || 'Admin access required. Sign in as dhanujdvg@gmail.com.')}</p>`;
+        return;
+      }
+      const items = data.payments || [];
+      if (!items.length) {
+        tabContainer.innerHTML = '<p class="admin-empty-msg">No payment submissions yet.</p>';
+        return;
+      }
+
+      tabContainer.innerHTML = items.map(item => `
+        <div class="admin-payment-card" data-payment-id="${item.payment_id}">
+          <a href="${escapeHtml(item.proof_url || '#')}" target="_blank" rel="noopener">
+            <img src="${escapeHtml(item.proof_url || '/static/icons/icon-192.png')}" alt="Proof" class="admin-proof-thumb" />
+          </a>
+          <div class="admin-pay-meta">
+            <div>
+              <strong>#${item.payment_id} • ${escapeHtml(item.user_email)}</strong> (${escapeHtml(item.user_name)})
+              <span class="admin-status-badge ${escapeHtml(item.status)}">${escapeHtml(item.status)}</span>
+            </div>
+            <div>Plan: <strong>${escapeHtml(item.plan)}</strong> — ₹${item.amount}</div>
+            <div>UTR: <code>${escapeHtml(item.utr_number)}</code></div>
+            <div>Submitted: ${escapeHtml(item.created_at || '')}</div>
+            ${item.status === 'pending_verification' ? `
+              <div class="admin-pay-actions">
+                <button type="button" class="btn-admin-approve" data-admin-action="approve" data-id="${item.payment_id}">✅ Approve</button>
+                <button type="button" class="btn-admin-reject" data-admin-action="decline" data-id="${item.payment_id}">❌ Decline</button>
+              </div>
+            ` : (item.rejection_reason ? `<div style="color:#f87171;font-size:0.8rem;">Reason: ${escapeHtml(item.rejection_reason)}</div>` : '')}
+          </div>
+        </div>
+      `).join('');
+
+      tabContainer.querySelectorAll('button[data-admin-action]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const id = btn.dataset.id;
+          const action = btn.dataset.adminAction;
+          const body = action === 'decline'
+            ? JSON.stringify({ reason: prompt('Decline reason (optional):') || 'UTR/proof verification declined' })
+            : undefined;
+          const actRes = await fetch(`${API_BASE}/api/admin/payments/${id}/${action}`, {
+            method: 'POST',
+            headers: getAuthHeaders(),
+            body
+          });
+          const actData = await actRes.json();
+          if (actRes.ok) {
+            showToast(actData.message || `Payment #${id} ${action}d`);
+            await loadAdminApprovalsTab();
+            await loadAppSubscriptionStatus();
+          } else {
+            showToast(actData.detail || `Failed to ${action}`, 'error');
+          }
+        });
+      });
+    } catch {
+      tabContainer.innerHTML = '<p class="admin-empty-msg">Error loading payment submissions.</p>';
+    }
+  }
+
+  if (adminNavBtn) adminNavBtn.addEventListener('click', loadAdminApprovalsTab);
+  if (refreshBtn) refreshBtn.addEventListener('click', loadAdminApprovalsTab);
+
+  const modal = document.getElementById('admin-payments-modal');
+  const closeBtn = document.getElementById('btn-close-admin-modal');
+  const keyInput = document.getElementById('admin-secret-input');
+  const loadBtn = document.getElementById('btn-admin-load-pending');
+  const listEl = document.getElementById('admin-pending-list');
+  if (!modal || !listEl) return;
+
+  function openAdminModal() {
+    modal.style.display = 'flex';
+    modal.classList.add('active');
+    const saved = sessionStorage.getItem('nova_admin_key');
+    if (saved && keyInput) {
+      keyInput.value = saved;
+      fetchPendingPayments();
+    }
+  }
+
+  function closeAdminModal() {
+    modal.style.display = 'none';
+    modal.classList.remove('active');
+  }
+
+  async function fetchPendingPayments() {
+    const adminKey = (keyInput?.value || '').trim();
+    if (!adminKey) {
+      showToast('Enter ADMIN_SECRET_KEY first', 'error');
+      return;
+    }
+    sessionStorage.setItem('nova_admin_key', adminKey);
+    listEl.innerHTML = '<p class="admin-empty-msg">Loading pending payments...</p>';
+
+    try {
+      const res = await fetch(`${API_BASE}/api/admin/payments/pending`, {
+        headers: { 'X-Admin-Key': adminKey }
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        listEl.innerHTML = `<p class="admin-empty-msg">${escapeHtml(data.detail || 'Access denied')}</p>`;
+        return;
+      }
+
+      const items = data.pending_payments || [];
+      if (items.length === 0) {
+        listEl.innerHTML = '<p class="admin-empty-msg">No pending UTR submissions right now.</p>';
+        return;
+      }
+
+      listEl.innerHTML = items.map(item => `
+        <div class="admin-payment-card" data-payment-id="${item.payment_id}">
+          <a href="${escapeHtml(item.proof_url || '#')}" target="_blank" rel="noopener">
+            <img src="${escapeHtml(item.proof_url || '')}" alt="Proof" class="admin-proof-thumb" />
+          </a>
+          <div class="admin-pay-meta">
+            <div><strong>#${item.payment_id} • ${escapeHtml(item.user_email)}</strong> (${escapeHtml(item.user_name)})</div>
+            <div>Plan: <strong>${escapeHtml(item.plan)}</strong> — ₹${item.amount}</div>
+            <div>UTR: <code>${escapeHtml(item.utr_number)}</code></div>
+            <div>Submitted: ${escapeHtml(item.created_at || '')}</div>
+            <div class="admin-pay-actions">
+              <button type="button" class="btn-admin-approve" data-action="approve" data-id="${item.payment_id}">✅ Approve (Unlock PRO)</button>
+              <button type="button" class="btn-admin-reject" data-action="reject" data-id="${item.payment_id}">❌ Reject</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      listEl.querySelectorAll('button[data-action]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const id = btn.dataset.id;
+          const action = btn.dataset.action;
+          const body = action === 'reject'
+            ? JSON.stringify({ reason: prompt('Rejection reason (optional):') || 'UTR/proof verification failed' })
+            : undefined;
+          const actRes = await fetch(`${API_BASE}/api/admin/payments/${id}/${action}`, {
+            method: 'POST',
+            headers: {
+              'X-Admin-Key': adminKey,
+              ...(body ? { 'Content-Type': 'application/json' } : {})
+            },
+            body
+          });
+          const actData = await actRes.json();
+          if (actRes.ok) {
+            showToast(actData.message || `Payment #${id} ${action}d`);
+            await fetchPendingPayments();
+            await loadAppSubscriptionStatus();
+          } else {
+            showToast(actData.detail || `Failed to ${action}`, 'error');
+          }
+        });
+      });
+    } catch {
+      listEl.innerHTML = '<p class="admin-empty-msg">Error loading pending payments.</p>';
+    }
+  }
+
+  if (closeBtn) closeBtn.addEventListener('click', closeAdminModal);
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeAdminModal();
+  });
+  if (loadBtn) loadBtn.addEventListener('click', fetchPendingPayments);
+
+  const checkAdminHash = () => {
+    if (window.location.hash === '#admin') openAdminModal();
+  };
+  window.addEventListener('hashchange', checkAdminHash);
+  window.addEventListener('keydown', (e) => {
+    if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'a') {
+      e.preventDefault();
+      openAdminModal();
+    }
+  });
+  checkAdminHash();
 }
 
 

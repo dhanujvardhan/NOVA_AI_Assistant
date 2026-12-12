@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NOVA AI — Admin Payment Approvals</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: #000000;
+      color: #f8fafc;
+      padding: 24px;
+    }
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      background: #0a0a0a;
+      border: 1px solid #222;
+      border-radius: 16px;
+      padding: 24px;
+    }
+    h1 { margin: 0 0 8px; font-size: 1.4rem; }
+    .sub { color: #94a3b8; font-size: 0.9rem; margin-bottom: 18px; }
+    .key-bar { display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
+    input {
+      flex: 1;
+      min-width: 190px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid #333;
+      background: #111;
+      color: #fff;
+      font-size: 0.95rem;
+    }
+    button { padding: 10px 16px; border-radius: 10px; border: none; font-weight: 700; cursor: pointer; }
+    .btn-load { background: linear-gradient(135deg, #00f0ff, #6366f1); color: #000; }
+    .btn-approve { background: #10b981; color: #fff; }
+    .btn-reject { background: rgba(239, 68, 68, 0.2); border: 1px solid #ef4444; color: #f87171; }
+    .card {
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      gap: 16px;
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid #222;
+      background: #111;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+    .thumb { width: 120px; height: 120px; object-fit: cover; border-radius: 8px; border: 1px solid #333; }
+    .meta { display: flex; flex-direction: column; gap: 5px; font-size: 0.9rem; }
+    .actions { display: flex; gap: 10px; margin-top: 8px; }
+    .msg { color: #94a3b8; padding: 16px 0; }
+    .status-ok { color: #34d399; margin-bottom: 12px; }
+    .status-err { color: #f87171; margin-bottom: 12px; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .badge.pending_verification { background: rgba(255, 184, 0, 0.18); color: #fbbf24; }
+    .badge.approved, .badge.paid { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+    .badge.declined, .badge.rejected { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+    @media (max-width: 600px) { .card { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🛡️ NOVA Admin — Payment Approvals</h1>
+    <div class="sub">Sign in with your built-in Admin account (<code>dhanujdvg@gmail.com</code>) to Approve or Decline UTR submissions.</div>
+    <div class="key-bar">
+      <input type="email" id="admin-email" value="dhanujdvg@gmail.com" placeholder="Admin Email" />
+      <input type="password" id="admin-password" placeholder="Admin Password" />
+      <button class="btn-load" id="btn-login-load">Login &amp; Load Payments</button>
+      <button class="btn-load" id="btn-refresh" style="display:none;">🔄 Refresh</button>
+    </div>
+    <div id="status"></div>
+    <div id="list"><div class="msg">Loading...</div></div>
+  </div>
+
+  <script>
+    const emailInput = document.getElementById('admin-email');
+    const passInput = document.getElementById('admin-password');
+    const loginLoadBtn = document.getElementById('btn-login-load');
+    const refreshBtn = document.getElementById('btn-refresh');
+    const listEl = document.getElementById('list');
+    const statusEl = document.getElementById('status');
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function getToken() {
+      return sessionStorage.getItem('nova_admin_token') || localStorage.getItem('nova_token') || '';
+    }
+
+    async function loadPayments() {
+      const token = getToken();
+      if (!token) {
+        listEl.innerHTML = '<div class="msg">Enter Admin Password and click "Login & Load Payments".</div>';
+        return;
+      }
+      listEl.innerHTML = '<div class="msg">Loading payments...</div>';
+      const res = await fetch('/api/admin/payments', {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        listEl.innerHTML = `<div class="status-err">${esc(data.detail || 'Admin login required')}</div>`;
+        return;
+      }
+      refreshBtn.style.display = 'inline-block';
+      const items = data.payments || [];
+      if (!items.length) {
+        listEl.innerHTML = '<div class="msg">No payment submissions yet.</div>';
+        return;
+      }
+      listEl.innerHTML = items.map(p => `
+        <div class="card">
+          <a href="${esc(p.proof_url || '#')}" target="_blank" rel="noopener">
+            <img class="thumb" src="${esc(p.proof_url || '/static/icons/icon-192.png')}" alt="Payment Proof" />
+          </a>
+          <div class="meta">
+            <div>
+              <strong>#${p.payment_id} • ${esc(p.user_email)}</strong> (${esc(p.user_name)})
+              <span class="badge ${esc(p.status)}">${esc(p.status)}</span>
+            </div>
+            <div>Plan: <strong>${esc(p.plan)}</strong> — ₹${p.amount}</div>
+            <div>UTR: <code>${esc(p.utr_number)}</code></div>
+            <div>Submitted: ${esc(p.created_at || '')}</div>
+            ${p.status === 'pending_verification' ? `
+              <div class="actions">
+                <button class="btn-approve" onclick="act(${p.payment_id}, 'approve')">✅ Approve</button>
+                <button class="btn-reject" onclick="act(${p.payment_id}, 'decline')">❌ Decline</button>
+              </div>
+            ` : (p.rejection_reason ? `<div style="color:#f87171;font-size:0.82rem;">Reason: ${esc(p.rejection_reason)}</div>` : '')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function loginAndLoad() {
+      const identifier = emailInput.value.trim();
+      const password = passInput.value;
+      statusEl.textContent = '';
+      if (!identifier || !password) {
+        statusEl.className = 'status-err';
+        statusEl.textContent = 'Please enter admin email and password.';
+        return;
+      }
+      const res = await fetch('/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ identifier, password })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        statusEl.className = 'status-err';
+        statusEl.textContent = data.detail || 'Login failed.';
+        return;
+      }
+      sessionStorage.setItem('nova_admin_token', data.access_token);
+      localStorage.setItem('nova_token', data.access_token);
+      if (data.user) localStorage.setItem('nova_user', JSON.stringify(data.user));
+      await loadPayments();
+    }
+
+    async function act(id, action) {
+      const token = getToken();
+      const body = action === 'decline'
+        ? JSON.stringify({ reason: prompt('Decline reason (optional):') || 'UTR/proof verification declined' })
+        : undefined;
+      const res = await fetch(`/api/admin/payments/${id}/${action}`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          ...(body ? { 'Content-Type': 'application/json' } : {})
+        },
+        body
+      });
+      const data = await res.json();
+      if (res.ok) {
+        statusEl.className = 'status-ok';
+        statusEl.textContent = data.message || `Payment #${id} ${action}d.`;
+        loadPayments();
+      } else {
+        statusEl.className = 'status-err';
+        statusEl.textContent = data.detail || 'Action failed.';
+      }
+    }
+
+    loginLoadBtn.addEventListener('click', loginAndLoad);
+    refreshBtn.addEventListener('click', loadPayments);
+    loadPayments();
+  </script>
+</body>
+</html>
