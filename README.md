@@ -120,3 +120,12 @@ NOVA_AI_Assistant/
    uvicorn main:app --host 0.0.0.0 --port 8000
    ```
    Open `http://localhost:8000` in your browser.
+
+---
+
+## Author & Contact
+
+**Dhanuj Vardhan Goyal**  
+📧 Email: [dhanujvardhan0123@gmail.com](mailto:dhanujvardhan0123@gmail.com)  
+💻 GitHub: [github.com/dhanujvardhan](https://github.com/dhanujvardhan)  
+🌐 Live App: [nova-ai-assistant-p0de.onrender.com](https://nova-ai-assistant-p0de.onrender.com)
