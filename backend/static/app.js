@@ -7299,7 +7299,7 @@ function updateSubscriptionUI() {
     pendingBanner.style.display = 'none';
   }
 
-  // Show Admin Approvals tab ONLY for built-in Admin (dhanujdvg@gmail.com)
+  // Show Admin Approvals tab ONLY for authenticated Admin users
   const adminNavBtn = document.getElementById('nav-admin-approvals');
   if (adminNavBtn) {
     const isAdmin = Boolean((currentUser && currentUser.is_admin) || appSubscriptionStatus.is_admin);
@@ -7701,7 +7701,7 @@ function initAdminVerificationPanel() {
       const res = await fetch(`${API_BASE}/api/admin/payments`, { headers: getAuthHeaders() });
       const data = await res.json();
       if (!res.ok) {
-        tabContainer.innerHTML = `<p class="admin-empty-msg">${escapeHtml(data.detail || 'Admin access required. Sign in as dhanujdvg@gmail.com.')}</p>`;
+        tabContainer.innerHTML = `<p class="admin-empty-msg">${escapeHtml(data.detail || 'Admin access required. Sign in with an Admin account.')}</p>`;
         return;
       }
       const items = data.payments || [];

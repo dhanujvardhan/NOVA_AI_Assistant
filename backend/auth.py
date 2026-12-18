@@ -80,9 +80,14 @@ def get_current_user_optional(
 def get_current_admin_user(
     current_user: models.User = Depends(get_current_user_optional),
 ) -> models.User:
-    """Reusable dependency that ensures the caller is the authenticated built-in Admin."""
-    admin_email = (os.getenv("ADMIN_EMAIL") or "dhanujdvg@gmail.com").strip().lower()
-    if not bool(current_user.is_admin) or (current_user.email or "").strip().lower() != admin_email:
+    """Reusable dependency that ensures the caller is an authenticated Admin."""
+    admin_email = (os.getenv("ADMIN_EMAIL") or "").strip().lower()
+    if not bool(current_user.is_admin):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Admin access required."
+        )
+    if admin_email and (current_user.email or "").strip().lower() != admin_email:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Admin access required."

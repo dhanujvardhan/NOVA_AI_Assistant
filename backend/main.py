@@ -57,9 +57,9 @@ init_db()
 
 
 def ensure_built_in_admin_user():
-    """Ensures the built-in Admin account (dhanujdvg@gmail.com) exists with is_admin=True & is_pro=True."""
-    admin_email = (os.getenv("ADMIN_EMAIL") or "dhanujdvg@gmail.com").strip().lower()
-    admin_password = (os.getenv("ADMIN_PASSWORD") or "dhanuj").strip()
+    """Ensures the configured Admin account (from ADMIN_EMAIL/ADMIN_PASSWORD env vars) exists with is_admin=True."""
+    admin_email = (os.getenv("ADMIN_EMAIL") or "").strip().lower()
+    admin_password = (os.getenv("ADMIN_PASSWORD") or "").strip()
     if not admin_email or not admin_password:
         return
     db = SessionLocal()
@@ -69,7 +69,7 @@ def ensure_built_in_admin_user():
         if not user:
             user = models.User(
                 email=admin_email,
-                name="Dhanuj (Admin)",
+                name="Admin",
                 hashed_password=hashed_pw,
                 provider="local",
                 is_admin=True,
@@ -2395,14 +2395,14 @@ def normalize_pro_plan(plan: Optional[str]) -> tuple[str, int, int]:
 
 
 def get_merchant_payout_details() -> dict:
-    """Loads merchant UPI & bank payout details from environment variables."""
+    """Loads merchant UPI & bank payout details strictly from environment variables."""
     return {
-        "merchant_name": os.getenv("MERCHANT_NAME", "DHANUJ VARDHAN GOYAL").strip(),
-        "merchant_upi_id": os.getenv("MERCHANT_UPI_ID", "dhanujvardhan0123@okhdfcbank").strip(),
-        "merchant_upi_number": os.getenv("MERCHANT_UPI_NUMBER", "9351064880").strip(),
-        "merchant_bank_name": os.getenv("MERCHANT_BANK_NAME", "HDFC Bank Ltd").strip(),
-        "merchant_account_number": os.getenv("MERCHANT_ACCOUNT_NUMBER", "99999351064880").strip(),
-        "merchant_ifsc": os.getenv("MERCHANT_IFSC", "HDFC0001076").strip(),
+        "merchant_name": os.getenv("MERCHANT_NAME", "").strip(),
+        "merchant_upi_id": os.getenv("MERCHANT_UPI_ID", "").strip(),
+        "merchant_upi_number": os.getenv("MERCHANT_UPI_NUMBER", "").strip(),
+        "merchant_bank_name": os.getenv("MERCHANT_BANK_NAME", "").strip(),
+        "merchant_account_number": os.getenv("MERCHANT_ACCOUNT_NUMBER", "").strip(),
+        "merchant_ifsc": os.getenv("MERCHANT_IFSC", "").strip(),
     }
 
 
@@ -2858,7 +2858,7 @@ def submit_direct_utr(
 
 
 # =====================================================================
-# ADMIN PAYMENT VERIFICATION ENDPOINTS (BUILT-IN ADMIN: dhanujdvg@gmail.com)
+# ADMIN PAYMENT VERIFICATION ENDPOINTS (ROLE-BASED ADMIN ACCESS)
 # =====================================================================
 
 @app.get("/api/admin/payments")
