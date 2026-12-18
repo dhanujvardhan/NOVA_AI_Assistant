@@ -14,6 +14,18 @@ A production-oriented, full-stack **AI Productivity Assistant & Smart Task Sched
 
 ---
 
+## UI Screenshots
+
+| Calendar & Smart Scheduler | Productivity Analytics |
+| :---: | :---: |
+| ![Calendar & Smart Scheduler](screenshots/calendar-scheduler.jpg) | ![Productivity Analytics](screenshots/analytics-dashboard.jpg) |
+
+| NOVA AI Companion | Jarvis 3D Live Voice (Dark Mode) |
+| :---: | :---: |
+| ![NOVA AI Companion](screenshots/ai-companion.jpg) | ![Jarvis 3D Live Voice](screenshots/jarvis-voice-dark.png) |
+
+---
+
 ## Key Features
 
 ### 1. AI Companion & Smart Productivity
